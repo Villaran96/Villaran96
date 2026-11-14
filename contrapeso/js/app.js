@@ -2,7 +2,7 @@
 
 import {
   state, session, odds, O, set, render, setMain, actions, view, applyTheme, paintAccount, paintStatus, loadOdds,
-  scheduleRefresh, seedExamples, clearExamples, refreshSession, pullData, loadContent, onExtLink, api, BOOKIES,
+  scheduleRefresh, seedExamples, clearExamples, refreshSession, pullData, loadContent, onExtLink, api, BOOKIES, navHooks,
 } from './core.js';
 import { icon, logoMark, esc, toast } from './util.js';
 import './views/home.js';
@@ -20,6 +20,9 @@ import { onSportToggle, onMyBookToggle, importData } from './views/ajustes.js';
 import './views/menu.js';
 import { onWalletBalance } from './views/saldos.js';
 import { initPwa, promptInstall, applyUpdate } from './pwa.js';
+import {
+  mastheadHTML, NAV_ACTIONS, paintNav, crumbFor, closeMenus, closeSheet,
+} from './nav.js';
 
 const main = document.getElementById('main');
 setMain(main);
@@ -116,6 +119,10 @@ document.addEventListener('click', (e) => {
     render();
     return;
   }
+  // Menús de la cabecera y hojas del móvil: se cierran al elegir algo o al pulsar fuera.
+  const inMenu = e.target.closest('.mh-panel a, .sheet a');
+  if (inMenu) { closeMenus(); closeSheet(); }
+  else if (!e.target.closest('.mh-group')) closeMenus();
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.disabled) return;
   const name = btn.dataset.act;
@@ -129,12 +136,18 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeMenus(); closeSheet(); }
   if (e.key === 'Escape') document.querySelectorAll('details.multi[open]').forEach((d) => { d.open = false; });
 });
 
 /* ------------------------------------------------------------ arranque */
 
 function mountShell() {
+  const mh = document.querySelector('[data-masthead]');
+  if (mh) mh.innerHTML = mastheadHTML(logoMark(28));
+  Object.assign(actions, NAV_ACTIONS);
+  navHooks.crumb = crumbFor;
+  navHooks.after = paintNav;
   document.querySelectorAll('[data-logo]').forEach((el) => { el.innerHTML = logoMark(el.dataset.logo === 'sm' ? 24 : 28); });
   document.querySelectorAll('[data-icon]').forEach((el) => { el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon, 20)); });
   const dl = document.createElement('datalist');

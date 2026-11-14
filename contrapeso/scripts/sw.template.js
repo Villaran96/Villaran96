@@ -76,5 +76,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(staleWhileRevalidate(request));
+  // Con conexión, siempre lo último; sin conexión, lo guardado.
+  event.respondWith(networkFirst(request, SHELL));
 });

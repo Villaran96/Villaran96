@@ -697,6 +697,7 @@ export function render() {
     a.classList.toggle('is-active', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
+  navHooks.after?.(r.nav);
   if (sameView) window.scrollTo(0, y);
 }
 
@@ -758,9 +759,14 @@ export function ratingBar(r, mode) {
   return `<span class="rating ${ratingClass(r, mode)}"><b>${fmt.pct(r)}</b><span class="rbar"><i style="width:${w.toFixed(1)}%"></i></span></span>`;
 }
 
+/** Ganchos de la navegación (los pone js/app.js): miga de pan y repintado tras cada página. */
+export const navHooks = { crumb: null, after: null };
+
 export function pageHead(title, sub = '', right = '') {
+  const name = currentRoute();
+  const crumb = navHooks.crumb ? navHooks.crumb(routes[name]?.nav, name) : '';
   return `<header class="page-head">
-    <div class="page-title"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>
+    <div class="page-title">${crumb ? `<span class="page-crumb">${esc(crumb)}</span>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>
     ${right ? `<div class="page-actions">${right}</div>` : ''}
   </header>`;
 }

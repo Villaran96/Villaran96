@@ -3,7 +3,7 @@
 // - Las cuotas (/api/odds) van primero a la red; sin conexión se ven las últimas.
 // - El resto de la API (cuenta, pagos, datos) nunca se guarda.
 
-const VERSION = "c3090ae2edc8";
+const VERSION = "6ffb75b748a2";
 const SHELL = `contrapeso-${VERSION}`;
 const RUNTIME = 'contrapeso-runtime';
 const PRECACHE = [
@@ -25,6 +25,7 @@ const PRECACHE = [
   "./js/data.js",
   "./js/links.js",
   "./js/markdown.js",
+  "./js/nav.js",
   "./js/odds.js",
   "./js/plans.js",
   "./js/pwa.js",
@@ -115,5 +116,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(staleWhileRevalidate(request));
+  // Con conexión, siempre lo último; sin conexión, lo guardado.
+  event.respondWith(networkFirst(request, SHELL));
 });
