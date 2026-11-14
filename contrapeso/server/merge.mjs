@@ -31,6 +31,10 @@ const ALIASES = {
   'olympique marseille': 'marseille', 'olympique de marseille': 'marseille', 'marsella': 'marseille',
   'olympique lyonnais': 'lyon', 'olympique lyon': 'lyon', 'as monaco': 'monaco', 'ogc nice': 'nice', 'niza': 'nice',
   'club brugge': 'brugge', 'club bruges': 'brugge', 'club brujas': 'brugge', 'galatasaray as': 'galatasaray',
+  // Nombres cortos o en español de Sportium.
+  'at madrid': 'atletico madrid', 'ath madrid': 'atletico madrid', 'o marsella': 'marseille', 'o lyon': 'lyon',
+  'napoles': 'napoli', 'genova': 'genoa', 'estrasburgo': 'strasbourg', 'w bremen': 'werder bremen',
+  'cologne': 'koln', 'colonia': 'koln', 'bayern m': 'bayern', 'b leverkusen': 'leverkusen',
   'la lakers': 'los angeles lakers', 'la clippers': 'los angeles clippers', 'ny knicks': 'new york knicks',
   'okc thunder': 'oklahoma city thunder', 'gs warriors': 'golden state warriors',
 };

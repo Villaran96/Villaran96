@@ -68,6 +68,15 @@ export function loadConfig(env = envWithDotEnv()) {
       hours: Number(env.ODDSAPIIO_HOURS || 168),
       maxEvents: Number(env.ODDSAPIIO_MAX_EVENTS || 2500),
     },
+    sportium: {
+      // Lee la web de Sportium con Playwright (ninguna API trae su versión española). SPORTIUM=1 lo activa.
+      enabled: /^(1|true|si|sí|on)$/i.test(String(env.SPORTIUM || '').trim()),
+      // laliga, premier, seriea, bundesliga, ligue1
+      leagues: list(env.SPORTIUM_LEAGUES, ['laliga', 'premier', 'seriea', 'bundesliga', 'ligue1']),
+      // «chrome» o «msedge» para usar el navegador instalado en vez del Chromium de Playwright.
+      channel: env.SPORTIUM_CHANNEL || '',
+      refreshMinutes: Math.max(2, Number(env.SPORTIUM_MINUTES || 5)),
+    },
     betfair: {
       appKey: env.BETFAIR_APP_KEY || '',
       username: env.BETFAIR_USERNAME || '',

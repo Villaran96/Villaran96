@@ -881,7 +881,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const app = await createApp(cfg);
   const port = await app.listen();
   console.log(`Contrapeso en http://localhost:${port} (${cfg.siteUrl})`);
-  console.log(`Cuotas: ${app.feed.configured() ? `${cfg.odds.key ? 'The Odds API' : ''}${app.feed.hasBetfair ? ' + Betfair.es' : ''}` : 'sin fuente (la web usa la demostración)'}`);
+  const sources = [cfg.oddsApiIo.key && 'odds-api.io', cfg.odds.key && 'The Odds API', cfg.sportium.enabled && `Sportium (${cfg.sportium.leagues.join(', ')})`, app.feed.hasBetfair && 'Betfair.es'].filter(Boolean);
+  console.log(`Cuotas: ${app.feed.configured() ? sources.join(' + ') : 'sin fuente (la web usa la demostración)'}`);
   console.log(`Pagos: ${cfg.stripe.secretKey ? 'Stripe activado' : 'sin configurar (STRIPE_SECRET_KEY)'}`);
   if (!cfg.adminEmails.length) console.log('Aviso: define ADMIN_EMAILS con tu correo para entrar en el panel de administración.');
   console.log(`Avisos por Telegram: ${cfg.telegram.token ? 'activados' : 'sin configurar (TELEGRAM_BOT_TOKEN)'}`);

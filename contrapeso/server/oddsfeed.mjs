@@ -5,6 +5,7 @@ import { fetchTheOddsApi, findMatches, oddsApiCost } from '../js/odds.js';
 import { createBetfairClient } from './betfair.mjs';
 import { mergeExchange, mergeBookmakers } from './merge.mjs';
 import { createOddsApiIo } from './oddsapiio.mjs';
+import { createSportium } from './sportium.mjs';
 
 /** Milisegundos hasta el día 1 del mes siguiente (UTC), cuando vuelven los créditos. */
 export function msToNextMonth(now = Date.now()) {
@@ -24,7 +25,12 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
 
   const io = cfg.oddsApiIo?.key ? createOddsApiIo({ ...cfg.oddsApiIo, fetchImpl }) : null;
 
-  const configured = () => !!(cfg.odds.key || bf || io);
+  // Sportium se lee de su web cada SPORTIUM_MINUTES; entre medias se reutilizan sus últimas cuotas.
+  const sp = cfg.sportium?.enabled ? createSportium({ ...cfg.sportium, log }) : null;
+  const spEvery = sp ? cfg.sportium.refreshMinutes * 60000 : Infinity;
+  let sportium = { events: [], at: 0 };
+
+  const configured = () => !!(cfg.odds.key || bf || io || sp);
 
   async function refresh() {
     if (!configured()) return cache;
@@ -64,6 +70,25 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
         if (theOdds.events.length) {
           events = events.length ? mergeBookmakers(events, theOdds.events) : theOdds.events;
           sources.push(`The Odds API (${theOdds.events.length} partidos)`);
+        }
+      }
+      if (sp) {
+        const t = clock();
+        if (!sportium.at || t - sportium.at >= spEvery) {
+          try {
+            const r = await sp.fetchEvents();
+            errors.push(...r.errors);
+            // Si una lectura sale vacía por un fallo, se conservan las últimas cuotas buenas.
+            sportium = { events: r.events.length || !r.errors.length ? r.events : sportium.events, at: t };
+          } catch (e) {
+            errors.push(`Sportium: ${e.message}`);
+            sportium = { ...sportium, at: t };
+          }
+        }
+        const upcoming = sportium.events.filter((e) => Date.parse(e.start) > clock());
+        if (upcoming.length) {
+          events = events.length ? mergeBookmakers(events, upcoming) : upcoming;
+          sources.push(`Sportium (${upcoming.length} partidos)`);
         }
       }
       if (bf) {
@@ -125,9 +150,9 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
   /** Cuándo volver a llamar a refresh(): lo que tarde la próxima fuente que toque. */
   function nextDelayMs(t = clock()) {
     const min = cfg.odds.refreshMinutes * 60000;
-    if (io || bf) return min;
-    if (cfg.odds.key) return Math.max(60000, theOdds.dueAt - t);
-    return min;
+    if (io || bf) return Math.min(min, spEvery);
+    if (cfg.odds.key) return Math.min(spEvery, Math.max(60000, theOdds.dueAt - t));
+    return Math.min(min, spEvery);
   }
 
   const status = () => ({ remaining: cache.remaining, nextAt: cfg.odds.key ? new Date(theOdds.dueAt || clock()).toISOString() : null, problem: cache.problem });

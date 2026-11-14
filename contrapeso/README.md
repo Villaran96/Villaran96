@@ -136,6 +136,16 @@ Créditos: cada descarga gasta 2 (1X2 a favor y en contra). El plan gratuito tra
 
 Lo que The Odds API **no** puede dar para tus 5 casas: Bet365, DAZN Bet, Sportium, Retabet ni Winamax España (solo Winamax Francia, cuyas cuotas son parecidas pero no iguales). Para tus casas españolas, odds-api.io y la API de Betfair.es (más abajo).
 
+### Sportium (lectura de su web)
+
+Ninguna API trae Sportium España, así que el servidor lee su web con Playwright: el 1X2 prepartido de La Liga, Premier, Serie A, Bundesliga y Ligue 1, con enlace directo a cada partido. Tarda unos 10 s y se repite cada `SPORTIUM_MINUTES` (5 por defecto). Sus cuotas se unen al mismo partido de las otras fuentes (y a Betfair.es), aunque Sportium abrevie los nombres («At. Madrid», «R. Sociedad»).
+
+1. `npm install` (Playwright es una dependencia opcional) y `npx playwright install chromium`, o `SPORTIUM_CHANNEL=chrome` para usar el Chrome instalado.
+2. `SPORTIUM=1` en el `.env`.
+3. Comprueba la lectura con `npm run sportium`.
+
+Sportium solo responde a IPs de España. Leer su web va contra sus condiciones de uso y pueden bloquear la IP si se abusa: revísalo antes de vender. Si cambian el diseño, los selectores están juntos en `server/sportium.mjs` (`SEL`).
+
 Si el servidor está detrás de un proxy, Node necesita `NODE_USE_ENV_PROXY=1` (Node 22.21 o superior) para salir a internet con `fetch`.
 
 ### Ver partidos reales
@@ -220,6 +230,7 @@ Esto no es asesoramiento legal. Antes de cobrar, revisa con un abogado:
 | `js/calc.js` | Fórmulas: favor-contra, combinadas, rollover y valor de bonos (con freebets en combinadas). |
 | `js/odds.js` | Modelo de cuotas con varios mercados, oddsmatcher (calificante, freebet y reembolso), cliente de The Odds API y demostración con las 5 casas. |
 | `js/links.js` | Enlaces directos: aprende la dirección de Betfair.es y la búsqueda de cada casa. |
+| `server/sportium.mjs` | Lee las cuotas 1X2 de la web de Sportium con Playwright (`npm run sportium` para probarlo). |
 | `js/wallet.js`, `js/views/saldos.js` | Saldos: cálculos y pantalla. |
 | `js/alerts.js`, `server/telegram.mjs` | Avisos de cuotas: qué avisar (web y servidor) y el bot de Telegram. |
 | `js/pwa.js`, `scripts/sw.template.js`, `scripts/icons.mjs` | App instalable: registro, service worker (`sw.js` lo genera el build) e iconos. |
