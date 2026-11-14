@@ -34,6 +34,8 @@ import {
 } from '../js/content.js';
 import { cleanSearchLinks, validBetfairTemplate } from '../js/links.js';
 import { offerRange } from '../js/calc.js';
+import { cleanWallet } from '../js/wallet.js';
+import { createTelegram, createAlertService } from './telegram.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -42,6 +44,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
@@ -51,7 +54,7 @@ const TYPES = {
 };
 
 const SESSION_DAYS = 30;
-const OFFER_KINDS = ['bet_get', 'refund', 'freebet', 'rollover', 'boost', 'other'];
+const OFFER_KINDS = ['bet_get', 'refund', 'freebet', 'rollover', 'boost', 'casino', 'other'];
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -70,6 +73,8 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
     db.save();
   }
   const feed = createOddsFeed(cfg, { fetchImpl, log });
+  const tg = cfg.telegram?.token ? createTelegram({ token: cfg.telegram.token, botName: cfg.telegram.bot, fetchImpl, base: cfg.telegram.apiBase }) : null;
+  const alerts = tg ? createAlertService({ db, cfg, tg, log }) : null;
   const limitAuth = rateLimiter({ max: 20, windowMs: 10 * 60000 });
   const timers = [];
 
@@ -103,6 +108,7 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
       cancelAtPeriodEnd: !!u.cancelAtPeriodEnd,
       trialUsed: !!u.trialUsed,
       hasBilling: !!u.stripeCustomerId,
+      telegram: !!u.telegram?.chatId,
       createdAt: u.createdAt,
       contract: c ? { id: c.id, signedAt: c.signedAt, hash: c.hash, version: c.version } : null,
       application: a ? { id: a.id, status: a.status, createdAt: a.createdAt } : null,
@@ -205,6 +211,7 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
     payments: !!cfg.stripe.secretKey,
     metodoRecurring: isRecurringMetodo(cfg),
     odds: { configured: feed.configured(), betfair: feed.hasBetfair },
+    telegram: !!tg,
     user: publicUser(ctx.user),
   }));
 
@@ -359,6 +366,7 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
       offers: Array.isArray(b.offers) ? b.offers.slice(0, 2000) : [],
       settings: b.settings && typeof b.settings === 'object' ? b.settings : {},
       guide: b.guide && typeof b.guide === 'object' ? b.guide : {},
+      wallet: cleanWallet(b.wallet),
       updatedAt: new Date().toISOString(),
     };
     db.data.userData[user.id] = data;
@@ -447,6 +455,28 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
     db.save();
     await notify(user, 'resumed');
     return { user: publicUser(user) };
+  });
+
+  /* ------ avisos por Telegram */
+
+  route('POST', '/api/alerts/telegram/link', async (ctx) => {
+    const user = requireUser(ctx);
+    if (!alerts) throw new HttpError(503, 'Los avisos por Telegram no están configurados en el servidor (TELEGRAM_BOT_TOKEN).');
+    if (!canUse(effectivePlan(user), 'odds.alerts')) throw new HttpError(403, 'Los avisos de cuotas van con el plan Bienvenida o superior.');
+    return alerts.linkUrl(user);
+  });
+
+  route('DELETE', '/api/alerts/telegram', (ctx) => {
+    const user = requireUser(ctx);
+    if (alerts) alerts.unlink(user);
+    return { user: publicUser(user) };
+  });
+
+  route('POST', '/api/alerts/telegram/test', async (ctx) => {
+    const user = requireUser(ctx);
+    if (!alerts) throw new HttpError(503, 'Los avisos por Telegram no están configurados en el servidor.');
+    try { await alerts.test(user); } catch (e) { throw new HttpError(409, e.message); }
+    return { ok: true };
   });
 
   route('POST', '/api/billing/portal', async (ctx) => ({ url: await createPortal({ cfg, user: requireUser(ctx), fetchImpl }) }));
@@ -760,7 +790,7 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
     try { path = decodeURIComponent(url.pathname); } catch { return send(res, 400, 'Ruta no válida'); }
     if (path === '/') path = '/index.html';
     // Solo se sirve la web: index.html, estilos, scripts del navegador y recursos.
-    if (!/^\/(index\.html|css\/[\w.-]+\.css|js\/[\w./-]+\.js|assets\/[\w./-]+)$/.test(path) || path.includes('..')) {
+    if (!/^\/(index\.html|sw\.js|manifest\.webmanifest|css\/[\w.-]+\.css|js\/[\w./-]+\.js|assets\/[\w./-]+)$/.test(path) || path.includes('..')) {
       return send(res, 404, 'No encontrado');
     }
     const file = normalize(join(ROOT, path));
@@ -820,12 +850,17 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
           // Cada descarga programa la siguiente: The Odds API reparte sus créditos del mes.
           const loop = async () => {
             await feed.refresh().catch((e) => log(`[cuotas] ${e.message}`));
+            if (alerts && feed.get().events.length) {
+              const n = await alerts.sendAll(feed.get().events).catch((e) => { log(`[telegram] ${e.message}`); return 0; });
+              if (n) log(`[telegram] ${n} avisos enviados`);
+            }
             if (closed) return;
             oddsTimer = setTimeout(loop, feed.nextDelayMs());
             oddsTimer.unref?.();
           };
           loop();
         }
+        if (alerts) alerts.poll({ isClosed: () => closed });
         timers.push(setInterval(cleanup, 6 * 3600000));
         timers.forEach((t) => t.unref?.());
         ok(server.address().port);
@@ -849,4 +884,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`Cuotas: ${app.feed.configured() ? `${cfg.odds.key ? 'The Odds API' : ''}${app.feed.hasBetfair ? ' + Betfair.es' : ''}` : 'sin fuente (la web usa la demostración)'}`);
   console.log(`Pagos: ${cfg.stripe.secretKey ? 'Stripe activado' : 'sin configurar (STRIPE_SECRET_KEY)'}`);
   if (!cfg.adminEmails.length) console.log('Aviso: define ADMIN_EMAILS con tu correo para entrar en el panel de administración.');
+  console.log(`Avisos por Telegram: ${cfg.telegram.token ? 'activados' : 'sin configurar (TELEGRAM_BOT_TOKEN)'}`);
 }

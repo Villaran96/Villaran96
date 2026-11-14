@@ -207,6 +207,37 @@ export function rollover({ deposit = 0, bonus, multiplier, base = 'bonus', avgRa
 }
 
 /**
+ * Bono de casino con requisito de apuesta (wagering). En tragaperras, cada euro jugado
+ * pierde de media (1 − RTP). Si un juego cuenta solo un % para el requisito, hay que
+ * jugar más. Valor esperado ≈ bono − lo que hay que jugar × (1 − RTP).
+ *   base: 'bonus' (sobre el bono), 'both' (depósito + bono) o 'deposit'.
+ *   contribution: % que cuenta el juego (tragaperras 100 %, ruleta 10–20 %…).
+ */
+export function casinoBonus({
+  deposit = 0, bonus, wagering, base = 'bonus', rtp = 96, contribution = 100, betSize, maxBet,
+}) {
+  const D = num(deposit) || 0;
+  const B = num(bonus);
+  const x = num(wagering);
+  const R = num(rtp);
+  const cpct = num(contribution);
+  if (!(B > 0) || !(x >= 0) || !(R > 0 && R < 100) || !(cpct > 0 && cpct <= 100)) return { valid: false };
+  const baseAmount = base === 'deposit' ? D : base === 'both' ? D + B : B;
+  const required = baseAmount * x;
+  const turnover = required / (cpct / 100);
+  const edge = 1 - R / 100;
+  const expectedLoss = turnover * edge;
+  const value = B - expectedLoss;
+  const breakEvenRtp = turnover > 0 ? (1 - B / turnover) * 100 : 0;
+  const bet = num(betSize);
+  const spins = bet > 0 ? Math.ceil(turnover / bet) : null;
+  const overMaxBet = num(maxBet) > 0 && bet > num(maxBet);
+  return {
+    valid: true, baseAmount, required, turnover, edge, expectedLoss, value, breakEvenRtp, spins, overMaxBet, perEuro: D > 0 ? value / D : null,
+  };
+}
+
+/**
  * Supuestos prudentes para valorar un bono: los de quien empieza, con cuotas moderadas
  * para no necesitar mucho saldo en el exchange. Dan cifras parecidas a las que publican
  * las herramientas de matched betting en España (un bono de 200 € en freebets queda en
@@ -273,6 +304,13 @@ export function offerBreakdown(offer, assumptions) {
     case 'boost': {
       const res = backLay({ stake: num(p.stake), back: num(p.boostedOdds), lay: num(p.layOdds), commission: a.commission });
       return [{ label: 'Cuota mejorada cubierta', value: res.valid ? res.profit : 0 }];
+    }
+    case 'casino': {
+      const res = casinoBonus({
+        deposit: num(p.deposit), bonus: num(p.bonus), wagering: num(p.wagering), base: p.base, rtp: num(p.rtp) || 96, contribution: num(p.contribution) || 100,
+      });
+      if (!res.valid) return [{ label: 'Bono', value: 0 }];
+      return [{ label: 'Bono', value: num(p.bonus) }, { label: `Pérdida esperada al jugar ${Math.round(res.turnover)} €`, value: -res.expectedLoss }];
     }
     default:
       return [{ label: 'Valor estimado', value: num(p.manualValue) || 0 }];

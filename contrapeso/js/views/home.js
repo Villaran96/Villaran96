@@ -10,14 +10,18 @@ import { fmt, esc, icon } from '../util.js';
 import { rememberRows } from './oddsmatcher.js';
 import { guideProgress } from './guia.js';
 import { plansGrid } from './planes.js';
+import { installCard, isInstalled } from '../pwa.js';
 
 function homeTop() {
-  const rows = O.findMatches(odds.events, {
-    mode: 'normal', stake: nz(state.om.stake, 10), commissions: commissionsNum(), defaultCommission: nz(state.settings.defaultCommission), minOdds: 1.5, maxOdds: 10, to: Date.now() + 7 * DAY,
-  }).sort((a, b) => b.rating - a.rating).slice(0, 6);
+  // Solo calificantes que de verdad merecen la pena: con rating de 85 % o más.
+  const all = O.findMatches(odds.events, {
+    mode: 'normal', stake: nz(state.om.stake, 10), commissions: commissionsNum(), defaultCommission: nz(state.settings.defaultCommission), minOdds: 1.5, maxOdds: 10, to: Date.now() + 14 * DAY,
+  }).sort((a, b) => b.rating - a.rating);
+  const rows = all.filter((r) => r.rating >= 85).slice(0, 6);
   rememberRows(rows);
   if (odds.source === 'none') return '<div class="empty"><p>Todavía no hay cuotas reales conectadas, y no inventamos partidos.</p><a class="btn btn-sm" href="#oddsmatcher">Qué hace falta</a></div>';
-  if (!rows.length) return '<p class="muted">No hay cuotas cargadas todavía.</p>';
+  if (!all.length) return '<p class="muted">No hay cuotas cargadas todavía.</p>';
+  if (!rows.length) return `<div class="empty"><p>Ahora mismo ninguna calificante llega al 85 %. La mejor está en ${all[0].rating.toFixed(1).replace('.', ',')} %.</p><a class="btn btn-sm" href="#oddsmatcher">Ver todas</a></div>`;
   return `<div class="top-list">${rows.map((r) => `
     <button class="top-item" data-act="om-calc" data-id="${esc(r.id)}" data-mode="normal">
       <span class="top-when">${esc(fmt.date(r.start))} · ${esc(fmt.time(r.start))}${odds.source === 'demo' ? ' · <span class="tag tag-sim">Simulado</span>' : ''}</span>
@@ -26,6 +30,13 @@ function homeTop() {
       <span class="top-odds">${esc(r.bookTitle)} ${oddChip(r.back, 'back')} ${oddChip(r.lay, 'lay')}</span>
       ${ratingBar(r.rating, 'normal')}
     </button>`).join('')}</div>`;
+}
+
+/** El aviso de instalar solo en el móvil, si no está instalada y no se ha cerrado en 30 días. */
+function showInstallHint() {
+  const small = window.matchMedia?.('(max-width: 900px)').matches;
+  const dismissed = Number(state.settings.installDismissed) || 0;
+  return small && !isInstalled() && Date.now() - dismissed > 30 * 86400000;
 }
 
 function onboarding() {
@@ -100,6 +111,7 @@ function renderHome() {
   return `${flowBar()}${pageHead(`Hola${name}`, 'Lo que llevas ganado, tu siguiente paso y las mejores cuotas de ahora mismo.', `<span class="plan-chip">${icon('shield', 14)} Plan ${esc(planName(plan()))}</span>`)}
   ${exampleBanner()}
   ${onboarding()}
+  ${showInstallHint() ? installCard({ compact: true }) : ''}
   ${casasStrip()}
   <section class="kpis">
     ${kpi('Beneficio total', fmt.eur(total), `${state.bets.length} operaciones`, total >= 0 ? 'kpi-pos' : 'kpi-neg')}

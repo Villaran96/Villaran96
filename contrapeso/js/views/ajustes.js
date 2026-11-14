@@ -3,12 +3,14 @@
 
 import {
   state, session, odds, O, C, nz, save, render, go, route, registerActions, field, select, seg, pageHead, statusHTML,
-  loadOdds, ODDS_CACHE_KEY, plans, applyTheme, paintAccount, defaults, api, assumptions,
+  loadOdds, ODDS_CACHE_KEY, plans, applyTheme, paintAccount, defaults, api, assumptions, can, lockCard, currentAlerts, refreshSession,
 } from '../core.js';
 import {
   esc, icon, toast, download, copyText, storage, isoDay, fmt,
 } from '../util.js';
 import { BOOKIES, MAIN_BOOKIES } from '../data.js';
+import { installCard } from '../pwa.js';
+import { alertLine } from '../alerts.js';
 
 const bookCheck = (mine) => ([, name]) => `<label class="check"><input type="checkbox" data-act-change="mybook-toggle" value="${esc(name)}" ${mine.has(name) ? 'checked' : ''}><span>${esc(name)}</span></label>`;
 
@@ -76,6 +78,67 @@ function sourceSection() {
   </section>`;
 }
 
+/** Lo que ahora mismo cumple tus avisos y los últimos avisos (se repinta al llegar las cuotas). */
+function alertNowHTML(now = currentAlerts({ max: 3 }), log = state.ui.alertLog || []) {
+  let empty = 'Ninguna cuota. Baja un poco los mínimos si quieres más avisos.';
+  if (odds.loading && !odds.events.length) empty = 'Cargando cuotas…';
+  else if (['none', 'demo'].includes(odds.source)) empty = 'Sin cuotas reales cargadas.';
+  return `<span class="field-label">Ahora mismo cumplen tus avisos</span>
+      ${now.length ? `<ul class="alert-list">${now.map((r) => `<li>${esc(alertLine(r))}</li>`).join('')}</ul>` : `<p class="muted small">${empty}</p>`}
+      ${log.length ? `<details class="steps-preview"><summary>Últimos avisos (${log.length})</summary><ul class="alert-list">${log.map((x) => `<li><span class="muted small">${esc(fmt.ago(x.at))}</span> ${esc(x.text)}</li>`).join('')}</ul></details>` : ''}`;
+}
+
+const notifState = () => {
+  if (!('Notification' in window)) return ['unsupported', 'Este navegador no permite notificaciones.'];
+  if (Notification.permission === 'granted') return ['granted', 'Notificaciones del navegador activadas.'];
+  if (Notification.permission === 'denied') return ['denied', 'Has bloqueado las notificaciones: actívalas en los permisos del navegador para esta web.'];
+  return ['default', 'Las notificaciones del navegador están sin activar.'];
+};
+
+/** Avisos de cuotas: qué avisar, por dónde y una prueba. */
+function alertsSection() {
+  const a = state.settings.alerts || {};
+  const locked = !can('odds.alerts');
+  const [ns, ntext] = notifState();
+  const u = session.user;
+  const tgOn = session.backend && session.config?.telegram;
+  const now = currentAlerts({ max: 3 });
+  const log = state.ui.alertLog || [];
+  const check = (k, label) => `<label class="check"><input type="checkbox" data-k="settings.alerts.${k}" ${a[k] !== false ? 'checked' : ''}><span>${label}</span></label>`;
+  return `<section class="panel" id="avisos">
+    <div class="panel-head"><h2>${icon('bell', 16)} Avisos de cuotas</h2>${locked ? `<span class="pill">Plan ${esc(plans().bienvenida.name)}</span>` : ''}</div>
+    ${locked ? `${lockCard('odds.alerts', { text: 'Te avisamos en el móvil (Telegram o notificación) cuando sale una cuota con buen rating en tus casas.' })}</section>` : ''}
+    ${locked ? '' : `<p class="muted small">Te avisamos cuando aparece una cuota que cumple esto. Deja un tipo vacío para no recibir avisos de él.</p>
+    ${check('on', 'Avisos activados')}
+    <div class="form-grid pair">
+      ${field('settings.alerts.normal', 'Calificantes con rating desde', { unit: '%', placeholder: 'sin avisos', hint: '98 % o más: pierdes menos de 2 € por cada 100 €.' })}
+      ${field('settings.alerts.snr', 'Freebets con retención desde', { unit: '%', placeholder: 'sin avisos', hint: '75 % o más es una freebet muy buena.' })}
+      ${field('settings.alerts.minOdds', 'Cuota mínima')}
+      ${field('settings.alerts.maxOdds', 'Cuota máxima')}
+      ${field('settings.alerts.minSize', 'Liquidez mínima en Betfair', { unit: '€', placeholder: '0' })}
+      ${field('settings.alerts.minLead', 'Que falten al menos', { unit: 'min', hint: 'Para que te dé tiempo a apostar.' })}
+    </div>
+    ${check('myOnly', `Solo de mis casas (${esc(state.settings.myBookies.join(', ') || 'ninguna marcada')})`)}
+    <div class="alert-channels">
+      <div class="alert-channel">
+        <b>${icon('bell', 15)} En este dispositivo</b>
+        <p class="muted small">${esc(ntext)} Avisan mientras tengas la web o la app abierta.</p>
+        ${ns === 'default' ? `<button class="btn btn-sm" data-act="notif">${icon('bell', 15)} Activar notificaciones</button>` : ''}
+      </div>
+      <div class="alert-channel">
+        <b>${icon('external', 15)} Telegram</b>
+        ${!session.backend ? '<p class="muted small">Funciona con la web publicada en tu servidor: te llegan aunque tengas el móvil bloqueado.</p>'
+    : !tgOn ? '<p class="muted small">El servidor aún no tiene el bot de Telegram configurado (TELEGRAM_BOT_TOKEN).</p>'
+      : !u ? '<p class="muted small">Entra en tu cuenta para conectar Telegram.</p>'
+        : u.telegram
+          ? `<p class="small ok">${icon('check', 14)} Conectado. Te llegan los avisos aunque tengas el móvil bloqueado.</p>${check('telegram', 'Mandarme los avisos por Telegram')}<div class="actions"><button class="btn btn-sm" data-act="tg-test">Mandar una prueba</button><button class="btn btn-sm btn-ghost" data-act="tg-unlink">Desconectar</button></div>`
+          : `<p class="muted small">Te llegan aunque tengas el móvil bloqueado. Pulsa, se abre Telegram y dale a «Iniciar».</p><button class="btn btn-sm btn-primary" data-act="tg-link" ${locked ? 'disabled' : ''}>Conectar Telegram</button>`}
+      </div>
+    </div>
+    <div class="alert-now" id="alert-now">${alertNowHTML(now, log)}</div>
+  </section>`}`;
+}
+
 /** Qué significan los supuestos: rating de una calificante y retención de una freebet. */
 function assumptionsPreview() {
   const a = assumptions();
@@ -121,12 +184,15 @@ function renderAjustes() {
     <p class="field-hint" id="assumptions-preview">${assumptionsPreview()}</p>
   </section>
   <section class="panel">
+    <div class="panel-head"><h2>App en el móvil</h2></div>
+    ${installCard()}
+  </section>
+  ${alertsSection()}
+  <section class="panel">
     <div class="panel-head"><h2>Preferencias</h2></div>
     <div class="filter-row">
-      ${field('settings.alertRating', 'Avisarme de cuotas con rating desde', { unit: '%' })}
       <div class="field"><span class="field-label">Tema</span>${seg('settings.theme', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']])}</div>
     </div>
-    <div class="actions"><button class="btn" data-act="notif">${icon('bell', 16)} Activar avisos del navegador</button></div>
     ${!session.backend ? `<div class="field"><span class="field-label">Vista previa: ver la web con el plan</span>${seg('settings.previewPlan', [['free', plans().free.name], ['bienvenida', plans().bienvenida.name], ['recurrentes', plans().recurrentes.name], ['metodo', plans().metodo.name]])}</div>` : ''}
   </section>
   <section class="panel" id="datos">
@@ -149,7 +215,13 @@ function renderAjustes() {
 route('ajustes', {
   render: renderAjustes,
   nav: 'ajustes',
-  refresh: () => { const el = document.getElementById('assumptions-preview'); if (el) el.innerHTML = assumptionsPreview(); },
+  usesOdds: true,
+  refresh: () => {
+    const el = document.getElementById('assumptions-preview');
+    if (el) el.innerHTML = assumptionsPreview();
+    const an = document.getElementById('alert-now');
+    if (an) an.innerHTML = alertNowHTML();
+  },
 });
 
 /* ------------------------------------------------------------ copias */
@@ -210,10 +282,36 @@ registerActions({
     try {
       if (!('Notification' in window)) throw new Error('sin soporte');
       const p = await Notification.requestPermission();
-      toast(p === 'granted' ? 'Avisos activados' : 'El navegador no ha dado permiso para avisos', p === 'granted' ? 'good' : 'warn');
+      toast(p === 'granted' ? 'Notificaciones activadas' : 'El navegador no ha dado permiso para notificaciones', p === 'granted' ? 'good' : 'warn');
+      if (p === 'granted') { try { new Notification('Contrapeso', { body: 'Así te llegarán los avisos de cuotas.', icon: 'assets/icons/icon-192.png' }); } catch { /* sin notificaciones */ } }
+      render();
     } catch {
       toast('Este navegador no permite avisos aquí.', 'warn');
     }
+  },
+  'tg-link': async (b) => {
+    b.disabled = true;
+    try {
+      const { url } = await api.telegramLink();
+      window.open(url, '_blank', 'noopener');
+      toast('Se ha abierto Telegram: pulsa «Iniciar» en el chat del bot.', 'good');
+      // Espera a que el bot confirme el enlace (hasta 2 minutos).
+      for (let i = 0; i < 40; i += 1) {
+        await new Promise((ok) => { setTimeout(ok, 3000); });
+        await refreshSession();
+        if (session.user?.telegram) { toast('Telegram conectado. Te llegarán los avisos ahí.', 'good'); break; }
+      }
+    } catch (e) {
+      toast(e.message, 'warn');
+    }
+    render();
+  },
+  'tg-unlink': async () => {
+    try { await api.telegramUnlink(); await refreshSession(); toast('Telegram desconectado'); } catch (e) { toast(e.message, 'warn'); }
+    render();
+  },
+  'tg-test': async () => {
+    try { await api.telegramTest(); toast('Prueba enviada: mira Telegram.', 'good'); } catch (e) { toast(e.message, 'warn'); }
   },
   'export-json': () => download(`contrapeso-copia-${isoDay()}.json`, exportPayload()),
   'copy-json': () => copyText(exportPayload()),

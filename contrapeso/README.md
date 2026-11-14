@@ -5,7 +5,9 @@ Plataforma de matched betting por suscripción, en español:
 - Calculadoras de favor-contra, combinadas y rollover.
 - Guía paso a paso, con un capítulo para cada una de las 5 casas: **Bet365, Winamax, DAZN Bet, Sportium y Retabet**.
 - Bonos guiados casa por casa.
-- Registro de beneficios.
+- Registro de beneficios y **saldos** de cada casa y de Betfair.
+- **Avisos de cuotas** en el navegador y por **Telegram**.
+- **App instalable en el móvil** (PWA), con modo sin conexión.
 - Tres planes de pago, con pago mensual o anual: Bienvenida, Recurrentes y Método. El Método tiene plazas limitadas y se contrata con un contrato firmado online.
 
 Funciona de dos formas:
@@ -20,9 +22,12 @@ Funciona de dos formas:
 |---|---|
 | Portada | Para visitantes: presentación, cómo funciona, planes y preguntas frecuentes. Para clientes: primeros pasos, **tus 5 casas** (hecha, en curso o por hacer, lo que vale cada bono y botones a su guía), siguiente paso de cada bono, beneficios y las mejores cuotas del momento. |
 | Oddsmatcher | Todos los partidos de cada casa (fútbol, tenis y baloncesto) para los próximos 7 días. Mercados 1X2, ganador, más/menos 1,5, 2,5 y 3,5 goles y ambos marcan. Tres modos: **calificante**, **freebet** (SNR) y **reembolso** (por ejemplo Winamax: rating con el valor del reembolso si pierdes). Filtros rápidos y detallados (cuotas, rating, liquidez, fechas, deportes, mercados, casas, exchanges y ligas, con buscador de ligas). Cada fila tiene **enlace directo a la casa y a Betfair**. Al pulsar el partido se despliega el cálculo explicado. En **«Comprobar cuota real»** escribes la cuota que ves en la casa y en Betfair y se recalcula todo. Si tu fuente de cuotas no trae alguna de tus casas, te lo dice. |
-| Calculadoras | **Favor-contra** (calificante, SNR, SR, reembolso, underlay/overlay y sensibilidad a la cuota en contra). **Combinadas** cubiertas selección a selección (freebets de DAZN Bet en combinadas). **Rollover** (por si Sportium ofrece su versión con rollover). Cada una dice para qué casa la usas y explica cómo calcula. |
+| Calculadoras | **Favor-contra** (calificante, SNR, SR, reembolso, underlay/overlay y sensibilidad a la cuota en contra). **Combinadas** cubiertas selección a selección (freebets de DAZN Bet en combinadas). **Rollover** (por si Sportium ofrece su versión con rollover). **Casino**: bonos con requisito de apuesta (lo que hay que jugar, la pérdida esperada según el RTP y lo que vale de media). Cada una dice para qué casa la usas y explica cómo calcula. |
 | Bonos | Tres pestañas. **Bienvenida**: las 5 casas ordenadas por valor, con condiciones, fecha de revisión y enlace a «Cómo se hace». **Recurrentes**: calendario semanal de promociones. **Mis bonos**: tus bonos paso a paso. Cada paso tiene un botón que abre la casa, el oddsmatcher filtrado (casa, cuota mínima, importe y modo) o la calculadora ya rellena. Una barra arriba recuerda el bono en curso. |
 | Beneficios | Registro, gráficos, desglose por casa, tipo y año, exportación CSV y copias de seguridad. Con cuenta, se guarda en el servidor y se ve en cualquier dispositivo. |
+| Saldos | El dinero que tienes en cada casa y en Betfair. El primer saldo que apuntas es el punto de partida; después apuntas depósitos y retiradas y la web calcula lo ganado y lo cuadra con Beneficios. Dice cuánto puedes cubrir con tu saldo de Betfair, y en el oddsmatcher, partido a partido, si te llega. Recuerda retirar al acabar un bono. |
+| Avisos | En Ajustes: calificantes desde un rating, freebets desde una retención, cuotas, liquidez, minutos de margen y solo tus casas. Notificación del navegador mientras la web está abierta y, con el servidor, **Telegram** aunque el móvil esté bloqueado (enlace de un solo uso, `/stop` para dejarlo, sin avisos repetidos). |
+| App | Se instala desde el navegador (Android, escritorio) o con «Añadir a pantalla de inicio» (iPhone). Icono, pantalla completa, accesos directos, modo sin conexión con las últimas cuotas y aviso de versión nueva. Necesita https. |
 | Guía | Capítulo **Aprende**: 11 lecciones con ejemplos calculados en directo, tests y botones que abren la herramienta. La lección 4 explica a fondo las freebets SNR y SR. Capítulo **Tus 5 casas**: una lección por casa con lo que vale, la tabla de condiciones, cómo se hace, qué evitar y los pasos con botones. Al pulsar un botón, el bono se apunta en Mis bonos. |
 | Método | Página de venta con plazas restantes y el proceso: solicitud → contrato → pago (mensual o anual) → acceso. El contrato se rellena con los datos del cliente y valida DNI/NIE. Se firma en pantalla y guarda como prueba la huella SHA-256 del texto, la fecha, la IP y el navegador, con copia por correo. Las lecciones (10 por defecto, sobre Hacienda, organización y cuentas) incluyen una calculadora de impuestos y una hoja de control fiscal. |
 | Planes | Selector **mensual / anual** con lo que se ahorra y el equivalente al mes. Prueba gratis de 7 días. Con una suscripción en marcha, subir, bajar o pasar a anual cambia **la misma suscripción** con prorrateo, tras confirmar: nunca se paga dos veces. |
@@ -90,6 +95,7 @@ Abre `http://localhost:8080`, crea una cuenta con ese correo y tendrás el panel
 | `STRIPE_WEBHOOK_SECRET` | Opcional: secreto de un webhook que hayas creado tú. Si no lo pones, se crea desde el panel. |
 | `STRIPE_PRICE_BIENVENIDA`, `STRIPE_PRICE_RECURRENTES`, `STRIPE_PRICE_METODO` y los mismos con `_ANUAL` | Opcional: precios (`price_…`) que ya tengas en Stripe. Si no, los crea el panel. |
 | `STRIPE_METODO_MODE` | `payment` si el Método se cobra en un pago único (por defecto, suscripción). |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_NAME` | Bot de Telegram para los avisos de cuotas (créalo con @BotFather). El servidor lee los mensajes del bot él solo: no hace falta una dirección pública. |
 | `RESEND_API_KEY`, `MAIL_FROM` | Correo con Resend: bienvenida, plan activo, cambio de plan, cancelación, reactivación, fin de la prueba, cobro fallido, contraseña y contrato. Sin clave, los correos salen en la consola del servidor. |
 | `ODDSAPIIO_KEY` | Clave de odds-api.io: cuotas de **Bet365, Winamax y Retabet** de España y, si quieres, Betfair Exchange. |
 | `ODDSAPIIO_BOOKMAKERS` | Casas con su nombre exacto en odds-api.io. Por defecto `Bet365 ES,Winamax ES,Retabet ES,Betfair ES,Betfair Exchange` (5, las que permite el plan Starter). |
@@ -214,6 +220,9 @@ Esto no es asesoramiento legal. Antes de cobrar, revisa con un abogado:
 | `js/calc.js` | Fórmulas: favor-contra, combinadas, rollover y valor de bonos (con freebets en combinadas). |
 | `js/odds.js` | Modelo de cuotas con varios mercados, oddsmatcher (calificante, freebet y reembolso), cliente de The Odds API y demostración con las 5 casas. |
 | `js/links.js` | Enlaces directos: aprende la dirección de Betfair.es y la búsqueda de cada casa. |
+| `js/wallet.js`, `js/views/saldos.js` | Saldos: cálculos y pantalla. |
+| `js/alerts.js`, `server/telegram.mjs` | Avisos de cuotas: qué avisar (web y servidor) y el bot de Telegram. |
+| `js/pwa.js`, `scripts/sw.template.js`, `scripts/icons.mjs` | App instalable: registro, service worker (`sw.js` lo genera el build) e iconos. |
 | `js/data.js`, `js/content.js` | Casas, tipos de bono con sus pasos y las guías de las 5 casas. |
 | `js/plans.js`, `js/contract.js` | Planes (mensual y anual) y permisos, y contrato del Método. Los usan la web y el servidor. |
 | `js/core.js`, `js/app.js`, `js/views/` | La interfaz. |
@@ -221,7 +230,7 @@ Esto no es asesoramiento legal. Antes de cobrar, revisa con un abogado:
 | `server/oddsapiio.mjs`, `server/betfair.mjs`, `server/merge.mjs`, `server/oddsfeed.mjs` | odds-api.io, Betfair.es, emparejado de partidos entre fuentes y descarga centralizada. |
 | `server/auth.mjs`, `server/billing.mjs`, `server/db.mjs`, `server/mail.mjs` | Contraseñas y sesiones, Stripe (alta automática, cambio de plan, cancelación y cupones), base de datos y correo. |
 | `scripts/snapshot.mjs` | Comprueba las fuentes de cuotas (`--check`) o guarda una instantánea de cuotas reales. |
-| `tests/` | 71 pruebas: fórmulas, cuotas, emparejado de fuentes, odds-api.io, Betfair, contrato, permisos y el servidor de extremo a extremo con Stripe simulado (`npm test`). |
+| `tests/` | 80 pruebas: fórmulas, casino, cuotas, emparejado de fuentes, odds-api.io, Betfair, saldos, avisos y Telegram, contrato, permisos y el servidor de extremo a extremo con Stripe simulado (`npm test`). |
 
 ## Fórmulas
 

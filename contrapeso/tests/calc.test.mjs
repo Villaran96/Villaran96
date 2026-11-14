@@ -112,3 +112,19 @@ test('valor de un reembolso del 150 % (Winamax)', () => {
   const v = offerValue({ kind: 'refund', params: { stake: 100, refund: 150 } }, { spread: 2, commission: 2, refundOdds: 4, refundRetention: 72 });
   assert.ok(v > 70 && v < 85, String(v));
 });
+
+test('bono de casino: lo que hay que jugar, la pérdida esperada y lo que vale', async () => {
+  const { casinoBonus, offerValue } = await import('../js/calc.js');
+  const r = casinoBonus({ deposit: 100, bonus: 100, wagering: 25, rtp: 96.5, contribution: 100, betSize: 0.4, maxBet: 5 });
+  assert.equal(r.turnover, 2500);
+  assert.ok(Math.abs(r.expectedLoss - 87.5) < 1e-9);
+  assert.ok(Math.abs(r.value - 12.5) < 1e-9);
+  assert.equal(r.spins, 6250);
+  assert.ok(Math.abs(r.breakEvenRtp - 96) < 1e-9);
+  const roulette = casinoBonus({ bonus: 100, wagering: 25, rtp: 97.3, contribution: 20 });
+  assert.equal(roulette.turnover, 12500, 'si el juego cuenta el 20 %, hay que jugar 5 veces más');
+  assert.ok(roulette.value < 0);
+  assert.equal(casinoBonus({ bonus: 100, wagering: 25, rtp: 96, betSize: 6, maxBet: 5 }).overMaxBet, true);
+  assert.equal(casinoBonus({ bonus: 100, wagering: 25, rtp: 100 }).valid, false);
+  assert.ok(Math.abs(offerValue({ kind: 'casino', params: { deposit: 100, bonus: 100, wagering: 25, base: 'bonus', rtp: 96.5, contribution: 100 } }) - 12.5) < 1e-9);
+});

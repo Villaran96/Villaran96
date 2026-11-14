@@ -1441,3 +1441,68 @@ table.kv td { color: var(--fg); }
 .match-grid .is-empty { color: var(--muted); }
 .match-grid tbody tr:hover td { background-color: color-mix(in srgb, var(--raise) 60%, transparent); }
 .om-problem { border-color: var(--warn); }
+
+/* Saldos */
+.wallet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.wallet-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.wallet-card header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wallet-card header b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wallet-card.is-exchange { border-color: var(--lay-line); background: linear-gradient(var(--lay-bg), var(--lay-bg)), var(--surface); }
+.wallet-card.is-retire { border-color: var(--warn); }
+.wallet-balance input { font: 600 18px var(--font-mono); }
+.wallet-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.wallet-nums div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wallet-nums dt { font-size: 11.5px; color: var(--muted); }
+.wallet-nums dd { margin: 0; font: 500 13px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wallet-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.retire-hint { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 8px 10px; border-radius: 9px; background: var(--warn-bg); color: var(--fg); }
+.cover-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cover-list li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 9px; background: var(--surface-2); font-size: 14px; }
+.cover-list b { font-family: var(--font-mono); white-space: nowrap; }
+.wallet-form .form-grid { align-items: end; }
+
+/* App instalable */
+.install-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface-2); }
+.install-card > div { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+.install-card img { border-radius: 10px; flex: none; }
+.install-card p { margin: 0; }
+.install-card.is-done .ico { color: var(--pos); }
+.install-card.is-compact { border-color: var(--brass); background: var(--brass-soft); }
+.install-steps { color: var(--fg-2); }
+.menu-list + .install-card { margin-top: 12px; }
+.update-bar { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 999px; background: var(--raise); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 14px; max-width: calc(100vw - 24px); }
+@media (min-width: 901px) { .update-bar { bottom: 24px; } }
+.offline-bar { display: none; position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 55; padding: 8px 14px; text-align: center; font-size: 13px; background: var(--warn-bg); color: var(--fg); border-bottom: 1px solid var(--warn); }
+.is-offline .offline-bar { display: block; }
+
+/* Avisos de cuotas */
+.alert-channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.alert-channel { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); }
+.alert-channel p { margin: 0; }
+.alert-channel .actions { margin: 0; }
+.alert-now { display: flex; flex-direction: column; gap: 6px; }
+.alert-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fg-2); }
+
+/* Inicio en el móvil: «Tus 5 casas» en filas compactas */
+@media (max-width: 720px) {
+  .casas-list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .casa { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top actions" "value actions"; align-items: center; gap: 2px 10px; padding: 10px 12px; }
+  .casa-top { grid-area: top; justify-content: flex-start; }
+  .casa-value { grid-area: value; font-size: 13.5px; }
+  .casa-actions { grid-area: actions; margin: 0; flex-direction: column; align-items: stretch; }
+  .casa-actions .btn { justify-content: center; }
+}
+@media (max-width: 560px) {
+  .wallet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wallet-card { padding: 10px; gap: 8px; }
+  .wallet-card header b { font-size: 14px; }
+  .wallet-card .pill { font-size: 10.5px; padding: 1px 6px; }
+  .wallet-balance .field-label, .wallet-balance .field-hint { font-size: 11.5px; }
+  .wallet-balance input { font-size: 16px; }
+  .wallet-nums { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .wallet-nums div { flex-direction: row; justify-content: space-between; }
+  .wallet-actions .btn { flex: 1 1 auto; justify-content: center; padding-inline: 6px; font-size: 12.5px; }
+}
+/* El texto de ayuda de las calculadoras es un párrafo: las negritas no deben partirlo en columnas. */
+.calc-use { display: block; }
+.calc-use .ico { display: inline-block; vertical-align: -3px; margin-right: 6px; }

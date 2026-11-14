@@ -10,6 +10,7 @@ import {
   fmt, esc, icon, toast, isoDay,
 } from '../util.js';
 import { FREE_ODDS_ROWS } from '../plans.js';
+import { balanceOf, coverCheck, EXCHANGE_ACCOUNT } from '../wallet.js';
 
 /* ------------------------------------------------------------ cálculo de filas */
 
@@ -260,6 +261,7 @@ function detailCalc(r, mode) {
   if (r.laySize == null) liq = `<p class="muted small">${icon('info', 14)} Esta fuente no da la liquidez: comprueba en ${esc(r.exTitle)} que se casa toda tu apuesta en contra.</p>`;
   else if (r.laySize >= res.layStake) liq = `<p class="small ok">${icon('check', 14)} Hay ${fmt.eur(r.laySize)} disponibles en contra a ${fmt.odds(r.lay)}: suficiente para tus ${fmt.eur(res.layStake)}.</p>`;
   else liq = `<p class="small warn">${icon('info', 14)} Solo hay ${fmt.eur(r.laySize)} disponibles a ${fmt.odds(r.lay)} y necesitas ${fmt.eur(res.layStake)}. Lo que no se case quedará pendiente: baja el importe o elige otra cuota.</p>`;
+  liq += walletCheck(r, free ? 0 : stake, res.liability);
   return `${edited ? `<p class="small warn">${icon('info', 14)} Calculado con las cuotas que has escrito.</p>` : ''}
     <ol class="how">
       <li><span>Apuesta <b>${fmt.eur(stake)}</b>${free ? ' de tu apuesta gratis' : ''} <b class="back-ink">a favor</b> de «${esc(sel)}» (${esc(r.marketLabel)}) en <b>${esc(r.bookTitle)}</b> a <b>${fmt.odds(back)}</b>.</span>${extLink(backLinkOf(r), r.bookTitle, evName)}</li>
@@ -326,6 +328,29 @@ function problemPanel(p) {
 }
 
 const fmtOdd = (x) => (x ? fmt.odds(x) : '—');
+
+const wkey = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Saldo apuntado de la casa de una fila («Winamax (FR)» usa el de Winamax). */
+function bookBalance(title) {
+  const name = Object.keys(state.wallet.accounts).find((n) => n !== EXCHANGE_ACCOUNT && wkey(title).startsWith(wkey(n)));
+  return name ? { name, balance: balanceOf(state.wallet, name) } : null;
+}
+
+/** ¿Te llega el saldo para esta apuesta? Solo si lo tienes apuntado en Saldos. */
+function walletCheck(r, stake, liability) {
+  const parts = [];
+  const ex = coverCheck(balanceOf(state.wallet, EXCHANGE_ACCOUNT), liability);
+  if (ex) {
+    parts.push(ex.ok
+      ? `<p class="small ok">${icon('check', 14)} Tienes ${fmt.eur(balanceOf(state.wallet, EXCHANGE_ACCOUNT))} en ${EXCHANGE_ACCOUNT}: te llega para la responsabilidad.</p>`
+      : `<p class="small warn">${icon('info', 14)} En ${EXCHANGE_ACCOUNT} tienes ${fmt.eur(balanceOf(state.wallet, EXCHANGE_ACCOUNT))}: te faltan <b>${fmt.eur(ex.missing)}</b> para cubrir. Deposita antes o baja el importe.</p>`);
+  }
+  const bk = stake > 0 ? bookBalance(r.bookTitle) : null;
+  const bc = bk ? coverCheck(bk.balance, stake) : null;
+  if (bc && !bc.ok) parts.push(`<p class="small warn">${icon('info', 14)} En ${esc(bk.name)} tienes ${fmt.eur(bk.balance)}: te faltan ${fmt.eur(bc.missing)} para apostar ${fmt.eur(stake)}.</p>`);
+  if (!ex && !parts.length) parts.push(`<p class="muted small">${icon('info', 14)} Apunta tus saldos en <a href="#saldos">Saldos</a> y te diremos si te llega para cubrir.</p>`);
+  return parts.join('');
+}
 
 const WINDOW_NAME = { today: 'hoy', '24h': 'las próximas 24 horas', '48h': 'las próximas 48 horas', '7d': 'los próximos 7 días' };
 /** Si el filtro «Cuándo» deja partidos fuera, lo dice con un botón para verlos. */

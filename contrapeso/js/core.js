@@ -5,6 +5,8 @@ import * as C from './calc.js';
 import * as O from './odds.js';
 import * as api from './api.js';
 import { searchTerm, fillSearch, fillBetfair } from './links.js';
+import { cleanWallet, emptyWallet } from './wallet.js';
+import { pickAlerts, alertLine, cleanAlerts } from './alerts.js';
 import {
   fmt, esc, uid, sign, storage, toast, icon, isoDay, copyQuiet,
 } from './util.js';
@@ -45,6 +47,7 @@ export function defaults() {
       assumptions: { ...ASSUMPTION_DEFAULTS },
       assumptionsV: 2,
       alertRating: 100,
+      alerts: cleanAlerts({}),
       myBookies: [...MAIN_BOOKIES],
       betfairTemplate: '',
       previewPlan: 'metodo',
@@ -61,12 +64,14 @@ export function defaults() {
         legs: [{ back: 1.8, lay: 1.84, status: 'pending' }, { back: 2.1, lay: 2.16, status: 'pending' }, { back: 1.65, lay: 1.69, status: 'pending' }],
       },
       roll: { deposit: 100, bonus: 100, multiplier: 6, base: 'bonus', avgRating: 97, stakePerBet: 50 },
+      casino: { deposit: 100, bonus: 100, wagering: 25, base: 'bonus', rtp: 96.5, contribution: '100', betSize: 0.4, maxBet: 5 },
     },
     bets: [],
     offers: [],
     guide: { current: 'g1', done: {}, quiz: {}, checks: {} },
     metodo: { current: 'm1', done: {} },
     doneGuides: {},
+    wallet: emptyWallet(),
     flow: null,
     seeded: false,
     ui: { offerFilter: 'open', bonosTab: '', addOffer: false, newOffer: null, betForm: null, accountTab: 'login', adminTab: 'resumen', adminEdit: null },
@@ -105,6 +110,8 @@ function loadState() {
       commissions: { ...d.settings.commissions, ...(s.settings?.commissions || {}) },
       assumptions: migrateAssumptions(s.settings),
       assumptionsV: 2,
+      // Antes solo había «alertRating» (100 por defecto): se respeta si la persona lo había cambiado.
+      alerts: cleanAlerts(s.settings?.alerts, !s.settings?.alerts && Number(s.settings?.alertRating) !== 100 ? s.settings?.alertRating : null),
       myBookies: Array.isArray(s.settings?.myBookies) && s.settings.myBookies.length ? s.settings.myBookies : [...MAIN_BOOKIES],
     },
     om: {
@@ -117,12 +124,14 @@ function loadState() {
       bl: { ...d.calc.bl, ...sc.bl, ...(oldValuation && Number(sc.bl?.retention) === 72 ? { retention: d.calc.bl.retention } : {}) },
       acca: { ...d.calc.acca, ...sc.acca },
       roll: { ...d.calc.roll, ...sc.roll },
+      casino: { ...d.calc.casino, ...(sc.casino || {}) },
     },
     bets: strip(s.bets, ['confirmDelete']),
     offers: strip(s.offers, ['confirmDelete', 'completing']),
     guide: { ...d.guide, ...(s.guide || {}) },
     metodo: { ...d.metodo, ...(s.metodo || {}) },
     doneGuides: s.doneGuides || {},
+    wallet: cleanWallet(s.wallet),
     flow: s.flow || null,
     seeded: !!s.seeded,
     seedV: Number(s.seedV) || 0,
@@ -163,7 +172,9 @@ export const nz = (x, d = 0) => (Number.isFinite(n(x)) ? n(x) : d);
 /* Datos que viajan al servidor cuando hay sesión. */
 function syncPayload() {
   const { apiKey, ...settings } = state.settings;
-  return { bets: state.bets, offers: state.offers, settings, guide: { ...state.guide, metodo: state.metodo, doneGuides: state.doneGuides } };
+  return {
+    bets: state.bets, offers: state.offers, settings, wallet: state.wallet, guide: { ...state.guide, metodo: state.metodo, doneGuides: state.doneGuides },
+  };
 }
 
 export async function pushData() {
@@ -183,8 +194,9 @@ export async function pullData() {
     if (data && (data.bets?.length || data.offers?.length || data.guide)) {
       state.bets = data.bets || [];
       state.offers = data.offers || [];
+      state.wallet = cleanWallet(data.wallet);
       const { apiKey } = state.settings;
-      if (data.settings) Object.assign(state.settings, data.settings, { apiKey, assumptions: migrateAssumptions(data.settings), assumptionsV: 2 });
+      if (data.settings) Object.assign(state.settings, data.settings, { apiKey, assumptions: migrateAssumptions(data.settings), assumptionsV: 2, alerts: cleanAlerts(data.settings.alerts) });
       if (data.guide) {
         const { metodo, doneGuides, ...guide } = data.guide;
         Object.assign(state.guide, guide);
@@ -340,20 +352,27 @@ export async function loadOdds({ force = false } = {}) {
   if (view && view.usesOdds) view.refresh?.();
 }
 
-function checkAlerts() {
-  if (odds.source === 'demo' || odds.source === 'none') { firstOddsLoad = false; return; } // nunca se avisa de cuotas inventadas
-  const threshold = n(state.settings.alertRating);
-  if (!Number.isFinite(threshold) || !can('odds.alerts')) { firstOddsLoad = false; return; }
-  const rows = O.findMatches(odds.events, {
-    mode: 'normal', stake: 10, commissions: commissionsNum(), defaultCommission: nz(state.settings.defaultCommission), minOdds: 1.3, minRating: threshold,
+/** Las cuotas que ahora mismo cumplen tus avisos (sin las ya avisadas en esta sesión si fresh). */
+export function currentAlerts({ fresh = false, max = 20 } = {}) {
+  if (odds.source === 'demo' || odds.source === 'none') return [];
+  return pickAlerts(odds.events, {
+    prefs: state.settings.alerts, myBookies: state.settings.myBookies, commissions: commissionsNum(), defaultCommission: nz(state.settings.defaultCommission), sent: fresh ? seenAlerts : new Set(), max,
   });
-  const fresh = rows.filter((r) => !seenAlerts.has(r.id));
-  rows.forEach((r) => seenAlerts.add(r.id));
-  if (firstOddsLoad || !fresh.length) return;
-  const msg = `${fresh.length} ${fresh.length === 1 ? 'cuota nueva' : 'cuotas nuevas'} con rating de ${fmt.pct(threshold)} o más`;
+}
+
+/** Avisa en la web (y con una notificación del navegador) de las cuotas nuevas que cumplen tus avisos. */
+function checkAlerts() {
+  if (odds.source === 'demo' || odds.source === 'none' || !can('odds.alerts')) { firstOddsLoad = false; return; } // nunca de cuotas inventadas
+  const rows = currentAlerts({ fresh: true, max: 50 });
+  rows.forEach((r) => seenAlerts.add(r.alertId));
+  // La primera carga marca lo que ya había: solo se avisa de lo que aparece después.
+  if (firstOddsLoad || !rows.length) { firstOddsLoad = false; return; }
+  state.ui.alertLog = [...rows.map((r) => ({ id: r.alertId, at: Date.now(), text: alertLine(r) })), ...(state.ui.alertLog || [])].slice(0, 30);
+  save();
+  const msg = rows.length === 1 ? alertLine(rows[0]) : `${rows.length} cuotas nuevas cumplen tus avisos. La mejor: ${alertLine(rows[0])}`;
   toast(msg, 'good');
   try {
-    if ('Notification' in window && Notification.permission === 'granted') new Notification(brand(), { body: msg });
+    if ('Notification' in window && Notification.permission === 'granted') new Notification(`${brand()}: ${rows.length === 1 ? 'cuota nueva' : `${rows.length} cuotas nuevas`}`, { body: alertLine(rows[0]), icon: 'assets/icons/icon-192.png', tag: 'contrapeso-alert' });
   } catch { /* sin notificaciones */ }
 }
 
@@ -573,6 +592,10 @@ export function runStep(offer, idx) {
     Object.assign(state.calc.roll, a.roll);
     save();
     go('rollover');
+  } else if (a.kind === 'casino') {
+    Object.assign(state.calc.casino, { ...a.casino, contribution: String(a.casino.contribution || 100) });
+    save();
+    go('casino');
   } else if (a.kind === 'acca') {
     const acca = state.calc.acca;
     Object.assign(acca, { type: a.acca.type || 'snr', stake: Math.round((a.acca.stake || acca.stake) * 100) / 100 });
@@ -832,6 +855,7 @@ function niceCeil(v) {
 }
 
 export function monthlyBars(bets, months = 6) {
+  if (!bets.length) return '<div class="empty"><p>Aún no hay operaciones.</p><p class="muted small">Cuando anotes la primera, aquí verás lo que ganas cada mes.</p></div>';
   const now = new Date();
   const keys = [];
   for (let i = months - 1; i >= 0; i -= 1) {

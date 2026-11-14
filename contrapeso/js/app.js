@@ -18,6 +18,8 @@ import { onAdminDay, onAdminFeatures, onAdminUserPlan } from './views/admin.js';
 import './views/legal.js';
 import { onSportToggle, onMyBookToggle, importData } from './views/ajustes.js';
 import './views/menu.js';
+import { onWalletBalance } from './views/saldos.js';
+import { initPwa, promptInstall, applyUpdate } from './pwa.js';
 
 const main = document.getElementById('main');
 setMain(main);
@@ -58,6 +60,7 @@ const CHANGE = {
   'admin-user-plan': onAdminUserPlan,
   'sport-toggle': onSportToggle,
   'mybook-toggle': onMyBookToggle,
+  'wallet-balance': onWalletBalance,
   'import-file': (el) => {
     const file = el.files && el.files[0];
     if (!file) return;
@@ -117,6 +120,9 @@ document.addEventListener('click', (e) => {
   if (!btn || btn.disabled) return;
   const name = btn.dataset.act;
   if (name === 'ext') { onExtLink(btn); return; }
+  if (name === 'pwa-install') { promptInstall().then(() => render()); return; }
+  if (name === 'pwa-update') { applyUpdate(); return; }
+  if (name === 'pwa-dismiss') { set('settings.installDismissed', Date.now()); render(); return; }
   if (name === 'clear-examples') { clearExamples(); return; }
   const fn = actions[name];
   if (fn) fn(btn, e);
@@ -150,6 +156,7 @@ async function boot() {
   seedExamples();
   applyTheme();
   mountShell();
+  initPwa();
   if (state.settings.provider === 'demo') Object.assign(odds, { events: O.demoEvents(Date.now()), updated: new Date().toISOString(), source: 'demo' });
   render();
   paintStatus();

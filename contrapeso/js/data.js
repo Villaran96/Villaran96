@@ -238,6 +238,27 @@ export const OFFER_KINDS = {
       { text: 'Marca la promoción como completada.' },
     ],
   },
+  casino: {
+    label: 'Bono de casino',
+    hint: 'Saldo extra de casino que hay que jugar varias veces (requisito de apuesta) antes de retirarlo.',
+    fields: [
+      { key: 'deposit', label: 'Depósito', unit: '€', def: 100 },
+      { key: 'bonus', label: 'Bono', unit: '€', def: 100 },
+      { key: 'wagering', label: 'Requisito de apuesta (veces)', def: 25 },
+      { key: 'base', label: 'Se multiplica sobre', type: 'select', options: [['bonus', 'El bono'], ['both', 'Depósito + bono'], ['deposit', 'El depósito']], def: 'bonus' },
+      { key: 'rtp', label: 'RTP de la tragaperras', unit: '%', def: 96.5 },
+      { key: 'contribution', label: 'Cuánto cuenta el juego', unit: '%', def: 100 },
+    ],
+    details: ['code', 'minDeposit', 'days'],
+    title: (p) => `Bono de casino de ${e0(p.bonus)} con requisito x${num(p.wagering) || 0}`,
+    steps: (p, bk) => [
+      { text: 'Comprueba antes si te sale a cuenta: lo que hay que jugar y lo que se pierde de media.', action: { kind: 'casino', label: 'Calcular', casino: { deposit: num(p.deposit), bonus: num(p.bonus), wagering: num(p.wagering), base: p.base, rtp: num(p.rtp) || 96.5, contribution: num(p.contribution) || 100 } } },
+      { text: `Activa el bono en ${bk}${p.code ? ` con el código ${p.code}` : ''} y deposita ${e0(p.deposit)}${num(p.minDeposit) > 0 ? ` (mínimo ${e0(p.minDeposit)})` : ''}.`, action: { kind: 'site', label: `Abrir ${bk}` } },
+      { text: 'Juega solo en tragaperras que cuenten el 100 % y tengan RTP alto (96 % o más). Apuesta poco por tirada y nunca más de la apuesta máxima que permita el bono.' },
+      { text: `Ve apuntando lo que llevas jugado: el requisito se cumple al llegar a lo que dice la calculadora${num(p.days) > 0 ? `, en ${num(p.days)} días como mucho` : ''}.` },
+      { text: 'Al completarlo, retira el saldo y anota el resultado.' },
+    ],
+  },
   other: {
     label: 'Otra promoción',
     hint: 'Cualquier otra cosa: casino, recargas, misiones...',

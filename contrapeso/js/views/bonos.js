@@ -295,7 +295,7 @@ registerActions({
     state.bets.push({ id: uid(), date: isoDay(), bookie: o.bookie, kind: o.source === 'promos' ? 'reload' : o.kind === 'boost' ? 'boost' : 'welcome', desc: offerTitle(o), profit });
     if (o.from && o.source === 'guides') state.doneGuides[o.from] = true;
     save();
-    toast(`Bono completado: ${fmt.signedEur(profit)} anotados en Beneficios`, 'good');
+    toast(`Bono completado: ${fmt.signedEur(profit)} anotados en Beneficios. Recuerda retirar el saldo de ${o.bookie} y de Betfair (y apuntarlo en Saldos).`, 'good');
     render();
   },
   'offer-delete': (b) => {

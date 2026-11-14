@@ -79,6 +79,12 @@ export function loadConfig(env = envWithDotEnv()) {
       apiUrl: env.BETFAIR_API_URL || 'https://api.betfair.com/exchange/betting/rest/v1.0',
       linkTemplate: env.BETFAIR_LINK_TEMPLATE || '',
     },
+    // Avisos por Telegram: token del bot de @BotFather. Sin token, no hay avisos por Telegram.
+    telegram: {
+      token: env.TELEGRAM_BOT_TOKEN || '',
+      bot: env.TELEGRAM_BOT_NAME || '',
+      apiBase: env.TELEGRAM_API_BASE || 'https://api.telegram.org',
+    },
     stripe: {
       secretKey: env.STRIPE_SECRET_KEY || '',
       webhookSecret: env.STRIPE_WEBHOOK_SECRET || '',

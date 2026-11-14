@@ -8,7 +8,7 @@ import { fmt, esc, icon, sign, copyText } from '../util.js';
 import { TIPS } from '../data.js';
 
 function calcTabs(active) {
-  const tabs = [['calculadora', 'Favor-contra'], ['combinadas', 'Combinadas'], ['rollover', 'Rollover']];
+  const tabs = [['calculadora', 'Favor-contra'], ['combinadas', 'Combinadas'], ['rollover', 'Rollover'], ['casino', 'Casino']];
   return `<nav class="tabs" aria-label="Calculadoras">${tabs.map(([k, t]) => `<a href="#${k}" class="tab ${k === active ? 'is-active' : ''}" ${k === active ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 }
 
@@ -225,6 +225,54 @@ function rollResult() {
     <div class="actions"><a class="btn" href="#oddsmatcher" data-act="roll-find">${icon('search', 16)} Buscar cuotas para liberarlo</a></div>`;
 }
 
+/* ------------------------------------------------------------ casino */
+
+const GAMES = [['100', 'Tragaperras (100 %)'], ['20', 'Ruleta (20 %)'], ['10', 'Blackjack (10 %)'], ['5', 'Otro (5 %)']];
+
+function renderCasino() {
+  const c = state.calc.casino;
+  return `${flowBar()}${pageHead('Calculadoras', 'Antes de aceptar un bono de casino, mira cuánto hay que jugar y lo que se pierde de media por el camino.')}
+  ${calcTabs('casino')}
+  <p class="calc-use">${icon('info', 15)} Para bonos de casino con <b>requisito de apuesta</b> («juega el bono 30 veces»). En casino no se puede cubrir en Betfair: el resultado depende de la suerte, así que esto es lo que vale <b>de media</b>.</p>
+  <div class="calc-grid">
+    <section class="panel">
+      <div class="form-grid pair">
+        ${field('calc.casino.deposit', 'Depósito', { unit: '€' })}
+        ${field('calc.casino.bonus', 'Bono', { unit: '€' })}
+        ${field('calc.casino.wagering', 'Requisito de apuesta', { unit: 'veces' })}
+        ${select('calc.casino.base', 'Se multiplica sobre', [['bonus', 'El bono'], ['both', 'Depósito + bono'], ['deposit', 'El depósito']])}
+        ${field('calc.casino.rtp', 'RTP del juego', { unit: '%', hint: 'Sale en la ficha del juego. Busca 96 % o más.' })}
+        ${select('calc.casino.contribution', 'Juego', GAMES.some(([v]) => v === String(c.contribution)) ? GAMES : [...GAMES, [String(c.contribution), `${c.contribution} %`]])}
+        ${field('calc.casino.betSize', 'Apuesta por tirada', { unit: '€' })}
+        ${field('calc.casino.maxBet', 'Apuesta máxima del bono', { unit: '€', placeholder: 'sin límite' })}
+      </div>
+      <details class="explain"><summary>${icon('info', 15)} Cómo se calcula</summary><p>Hay que jugar el bono (o el depósito + bono) las veces que pida el requisito. Si el juego cuenta menos del 100 %, hay que jugar más. Cada euro jugado en una tragaperras pierde de media lo que le falta a su RTP para llegar al 100 %: con RTP del 96 %, 4 céntimos por euro. El valor esperado es el bono menos esa pérdida. Es una media: una racha mala puede dejarte sin saldo antes de terminar, y una buena puede darte más.</p></details>
+    </section>
+    <section class="panel result" id="casino-result" aria-live="polite">${casinoResult()}</section>
+  </div>`;
+}
+
+function casinoResult() {
+  const c = state.calc.casino;
+  const r = C.casinoBonus(c);
+  if (!r.valid) return '<div class="empty"><p>Escribe el bono, el requisito y el RTP del juego.</p></div>';
+  const good = r.value > 0;
+  return `<div class="hero-number">
+      <span class="eyebrow">Valor esperado del bono</span>
+      <span class="big ${sign(r.value)}">${fmt.signedEur(r.value)}</span>
+      <span class="sub"><span class="pill ${good ? 'pill-done' : 'pill-skip'}">${good ? 'De media te sale a cuenta' : 'De media pierdes dinero'}</span></span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span>Hay que jugar</span><b>${fmt.eur(r.turnover)}</b></div>
+      <div class="metric"><span>Pérdida esperada</span><b>${fmt.eur(r.expectedLoss)}</b></div>
+      <div class="metric"><span>RTP mínimo para ganar</span><b>${fmt.pct(r.breakEvenRtp)}</b></div>
+      ${r.spins ? `<div class="metric"><span>Tiradas</span><b>${r.spins.toLocaleString('es-ES')}</b></div>` : ''}
+    </div>
+    <p class="instr">Jugando ${fmt.eur(r.turnover)} en un juego con RTP del ${fmt.pct(nz(c.rtp))}, se pierden de media ${fmt.eur(r.expectedLoss)}.${r.required !== r.turnover ? ` El requisito es de ${fmt.eur(r.required)}, pero como este juego cuenta el ${fmt.pct(nz(c.contribution))}, hay que jugar más.` : ''}</p>
+    ${r.overMaxBet ? `<p class="small warn">${icon('info', 14)} Tu apuesta por tirada supera la máxima del bono: la casa puede anularlo. Bájala a ${fmt.eur(nz(c.maxBet))} o menos.</p>` : ''}
+    ${!good ? `<p class="small warn">${icon('info', 14)} Con este requisito no merece la pena salvo que encuentres un juego con RTP de ${fmt.pct(r.breakEvenRtp)} o más.</p>` : ''}`;
+}
+
 /* ------------------------------------------------------------ rutas y acciones */
 
 const refresher = (id, fn) => () => { const el = document.getElementById(id); if (el) el.innerHTML = fn(); };
@@ -232,6 +280,7 @@ const refresher = (id, fn) => () => { const el = document.getElementById(id); if
 route('calculadora', { render: renderBackLay, refresh: refreshBackLay, nav: 'calculadora' });
 route('combinadas', { render: renderAcca, refresh: refresher('acca-result', accaResult), nav: 'calculadora' });
 route('rollover', { render: renderRollover, refresh: refresher('roll-result', rollResult), nav: 'calculadora' });
+route('casino', { render: renderCasino, refresh: refresher('casino-result', casinoResult), nav: 'calculadora' });
 
 registerActions({
   'bl-clear': () => { state.calc.bl.context = null; save(); render(); },
