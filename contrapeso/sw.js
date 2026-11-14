@@ -3,7 +3,7 @@
 // - Las cuotas (/api/odds) van primero a la red; sin conexión se ven las últimas.
 // - El resto de la API (cuenta, pagos, datos) nunca se guarda.
 
-const VERSION = "0a8a03ecf70f";
+const VERSION = "c3090ae2edc8";
 const SHELL = `contrapeso-${VERSION}`;
 const RUNTIME = 'contrapeso-runtime';
 const PRECACHE = [

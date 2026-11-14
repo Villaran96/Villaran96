@@ -916,6 +916,19 @@ export function cumulativeChart(bets) {
 /* Operaciones comunes                                                       */
 /* ======================================================================== */
 
+/**
+ * Estado de un bono de bienvenida: 'todo' (sin hacer), 'active' (en curso), 'done' (hecho)
+ * o 'skip' (descartado). doneGuides[id] es true si lo marcaste hecho o 'skip' si lo descartaste.
+ */
+export function guideStatus(id) {
+  const mark = state.doneGuides[id];
+  const mine = state.offers.filter((o) => o.from === id);
+  if (mark === true || mine.some((o) => o.status === 'done')) return 'done';
+  if (mine.some((o) => o.status === 'active' || o.status === 'todo')) return 'active';
+  if (mark === 'skip' || mine.some((o) => o.status === 'skip')) return 'skip';
+  return 'todo';
+}
+
 export function logBet({ bookie = '', kind = 'qualifying', desc = '', profit }) {
   state.bets.push({ id: uid(), date: isoDay(), bookie, kind, desc, profit: C.round(profit) });
   let msg = `Anotado en Beneficios: ${fmt.signedEur(profit)}`;

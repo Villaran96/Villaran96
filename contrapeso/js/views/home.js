@@ -4,7 +4,7 @@
 import {
   state, session, odds, C, O, nz, save, go, route, registerActions, money, kpi, pageHead, exampleBanner, flowBar,
   monthlyBars, monthKey, ratingBar, oddChip, statusHTML, commissionsNum, plan, plans, planName, priceLabel, brand,
-  assumptions, offerSteps, content, can, stepButton, DAY,
+  assumptions, offerSteps, content, can, stepButton, DAY, guideStatus,
 } from '../core.js';
 import { fmt, esc, icon } from '../util.js';
 import { rememberRows } from './oddsmatcher.js';
@@ -59,11 +59,8 @@ function onboarding() {
 function casasStrip() {
   const c = content();
   if (!c.guides.length) return '';
-  const status = (g) => {
-    if (state.doneGuides[g.id] || state.offers.some((o) => o.from === g.id && o.status === 'done')) return ['done', 'Hecho'];
-    if (state.offers.some((o) => o.from === g.id && (o.status === 'active' || o.status === 'todo'))) return ['active', 'En curso'];
-    return ['todo', 'Por hacer'];
-  };
+  const LABEL = { done: 'Hecho', active: 'En curso', skip: 'Descartado', todo: 'Por hacer' };
+  const status = (g) => { const s = guideStatus(g.id); return [s, LABEL[s]]; };
   const list = c.guides.map((g) => ({ g, st: status(g) }));
   const doneN = list.filter((x) => x.st[0] === 'done').length;
   return `<section class="panel casas">
@@ -73,7 +70,7 @@ function casasStrip() {
       <span class="casa-value">${g.locked ? `${icon('lock', 13)} ${g.est?.mid ? `unos ${fmt.eur0(g.est.mid)}` : `Plan ${esc(plans().bienvenida.name)}`}` : `${fmt.signedEur(C.offerValue(g, assumptions()))} <span class="muted small">estimados</span>`}</span>
       <div class="casa-actions">
         <a class="btn btn-ghost btn-xs" href="#guia" data-act="guide-open" data-lesson="casa-${esc(g.id)}">${icon('book', 13)} Cómo se hace</a>
-        ${g.locked || st[0] === 'done' ? '' : `<button class="btn btn-xs ${st[0] === 'active' ? '' : 'btn-primary'}" data-act="guide-begin" data-guide="${esc(g.id)}">${st[0] === 'active' ? 'Seguir' : 'Empezar'}</button>`}
+        ${g.locked || st[0] === 'done' || st[0] === 'skip' ? '' : `<button class="btn btn-xs ${st[0] === 'active' ? '' : 'btn-primary'}" data-act="guide-begin" data-guide="${esc(g.id)}">${st[0] === 'active' ? 'Seguir' : 'Empezar'}</button>`}
       </div>
     </li>`).join('')}</ul>
   </section>`;
@@ -106,7 +103,7 @@ function renderHome() {
   const open = state.offers.filter((o) => o.status === 'todo' || o.status === 'active');
   const pendingMine = open.reduce((a, o) => a + C.offerValue(o, assumptions()), 0);
   const c = content();
-  const pendingGuides = c.access.guides ? c.guides.filter((g) => !state.doneGuides[g.id] && !state.offers.some((o) => o.from === g.id)).reduce((s, g) => s + C.offerValue(g, assumptions()), 0) : 0;
+  const pendingGuides = c.access.guides ? c.guides.filter((g) => guideStatus(g.id) === 'todo').reduce((s, g) => s + C.offerValue(g, assumptions()), 0) : 0;
   const name = session.user?.name ? `, ${esc(session.user.name.split(' ')[0])}` : '';
   return `${flowBar()}${pageHead(`Hola${name}`, 'Lo que llevas ganado, tu siguiente paso y las mejores cuotas de ahora mismo.', `<span class="plan-chip">${icon('shield', 14)} Plan ${esc(planName(plan()))}</span>`)}
   ${exampleBanner()}

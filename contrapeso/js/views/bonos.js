@@ -4,7 +4,7 @@
 import {
   state, C, n, nz, save, render, go, route, registerActions, field, select, money, pageHead, kpi, exampleBanner,
   flowBar, lockCard, content, can, plans, assumptions, runStep, offerSteps, offerTitle, offerFromSource, markFlowStep, bookieHome,
-  extLink, stepButton, DAY, rangeText, valueRange,
+  extLink, stepButton, DAY, valueRange, guideStatus,
 } from '../core.js';
 import {
   fmt, esc, icon, toast, uid, isoDay, reviewedLabel,
@@ -40,48 +40,156 @@ function renderBonos() {
 
 /* ------------------------------------------------------------ bienvenida */
 
+const e0 = (x) => fmt.eur0(C.num(x));
+const odd = (x) => fmt.odds(C.num(x));
+
+/** Dificultad que se enseña en la tarjeta: la del contenido o una deducida del tipo de bono. */
+function levelOf(g) {
+  if (g.level) return g.level;
+  const p = g.params || {};
+  if (g.kind === 'rollover' || g.kind === 'casino') return 'Avanzado';
+  if (C.num(p.accaShare) > 0 || C.num(p.parts) > 1 || (C.num(p.chunk) > 0 && C.num(p.chunk) <= 25)) return 'Intermedio';
+  return 'Principiante';
+}
+
+/** Una frase con lo que hay que hacer, sacada de los números del bono. */
+function shortDesc(g) {
+  const p = g.params || {};
+  if (g.kind === 'bet_get') {
+    const parts = C.num(p.parts);
+    if (parts > 1) {
+      return `En ${parts} depósitos: cada vez apuesta ${e0(C.num(p.qualStake) / parts)} a cuota ${odd(p.minOdds)} o más y recibe ${e0(C.num(p.freebet) / parts)} en apuestas gratis (${e0(p.freebet)} en total).`;
+    }
+    const extra = [C.num(p.chunk) > 0 ? `en freebets de hasta ${e0(p.chunk)}` : '', C.num(p.accaShare) > 0 ? `el ${C.num(p.accaShare)} % para combinadas` : ''].filter(Boolean).join(', ');
+    return `Apuesta ${e0(p.qualStake)} a cuota ${odd(p.minOdds)} o más y recibe ${e0(p.freebet)} en apuestas gratis${extra ? ` (${extra})` : ''}.`;
+  }
+  if (g.kind === 'refund') return `Apuesta ${e0(p.stake)}: si pierde, te devuelven ${e0(p.refund)} en apuestas gratis.`;
+  if (g.kind === 'rollover') return `Bono de ${e0(p.bonus)} que hay que apostar ${C.num(p.multiplier)} veces a cuota ${odd(p.minOdds)} o más.`;
+  if (g.kind === 'casino') return `Bono de casino de ${e0(p.bonus)} con requisito de apuesta x${C.num(p.wagering)}.`;
+  return kindOf(g.kind).hint;
+}
+
+const WELCOME_TABS = [
+  ['todo', 'Sin hacer'],
+  ['active', 'En curso'],
+  ['done', 'Completados'],
+  ['skip', 'Descartados'],
+];
+
+const HERO = {
+  todo: 'Te quedan por sacar',
+  active: 'En curso, por sacar',
+  done: 'Ya has sacado',
+  skip: 'Has dejado pasar',
+};
+
+/** Lo que vale un bono en esta pestaña: en Completados, lo que ganaste de verdad si lo anotaste. */
+function cardValue(g, st) {
+  if (st === 'done') {
+    const o = state.offers.find((x) => x.from === g.id && x.status === 'done' && Number.isFinite(C.num(x.profit)));
+    if (o) return { value: C.num(o.profit), real: true };
+  }
+  return { value: value(g), real: false };
+}
+
 function welcomeTab(c) {
   if (!c.access.guides) {
     return `${lockCard('guides.welcome', { text: `Cómo se hace, paso a paso, el bono de bienvenida de ${c.guides.map((g) => g.bookie).join(', ')}: lo que vale cada uno y botones que te llevan a la cuota y al cálculo exactos.` })}
     <div class="teasers">${c.guides.map((g) => `<div class="teaser">${icon('lock', 14)}<b>${esc(g.bookie)}</b><span>${esc(g.title || kindOf(g.kind).label)}</span>${g.est?.mid ? `<span class="teaser-value">unos ${fmt.eur0(g.est.mid)}</span>` : ''}</div>`).join('')}</div>
     <p class="muted small">Los valores son estimaciones prudentes: entre ${fmt.eur0(c.guides.reduce((s, g) => s + (g.est?.low || 0), 0))} y ${fmt.eur0(c.guides.reduce((s, g) => s + (g.est?.high || 0), 0))} entre los ${c.guides.length} bonos.</p>`;
   }
-  const isDone = (g) => !!state.doneGuides[g.id] || startedFrom(g.id)?.status === 'done';
-  const guides = [...c.guides].sort((a, b) => Number(isDone(a)) - Number(isDone(b)) || value(b) - value(a));
-  const pending = guides.filter((g) => !state.doneGuides[g.id] && !startedFrom(g.id));
-  const total = pending.reduce((s, g) => s + value(g), 0);
-  const ranges = pending.map((g) => valueRange(g));
-  const low = ranges.reduce((s, r) => s + r.low, 0);
-  const high = ranges.reduce((s, r) => s + r.high, 0);
-  return `<section class="summary-strip">
-      <div><span class="eyebrow">Te quedan por hacer</span><b>${pending.length} bonos</b></div>
-      <div><span class="eyebrow">Valor estimado</span><b class="brass">${fmt.eur0(total)}</b>${pending.length ? `<span class="muted small">entre ${fmt.eur0(low)} y ${fmt.eur0(high)}</span>` : ''}</div>
-      <p class="muted small">Estimación prudente, con cuotas moderadas. Ordenados por lo que valen: empieza por arriba y haz uno cada vez.</p>
+  const ui = state.ui;
+  const tab = WELCOME_TABS.some(([k]) => k === ui.welcomeTab) ? ui.welcomeTab : 'todo';
+  const books = Array.isArray(ui.welcomeBooks) ? ui.welcomeBooks : [];
+  const min = C.num(ui.welcomeMin);
+  const max = C.num(ui.welcomeMax);
+  const all = c.guides.map((g) => ({ g, st: guideStatus(g.id) }));
+  const counts = Object.fromEntries(WELCOME_TABS.map(([k]) => [k, all.filter((x) => x.st === k).length]));
+  const list = all
+    .filter((x) => x.st === tab)
+    .filter((x) => !books.length || books.includes(x.g.bookie))
+    .map((x) => ({ ...x, ...cardValue(x.g, x.st) }))
+    .filter((x) => (!Number.isFinite(min) || x.value >= min) && (!Number.isFinite(max) || x.value <= max))
+    .sort((a, b) => b.value - a.value);
+  const total = list.reduce((s, x) => s + x.value, 0);
+  const ranges = tab === 'done' ? [] : list.map((x) => valueRange(x.g));
+  const filtered = books.length || Number.isFinite(min) || Number.isFinite(max);
+  const bookNames = [...new Set(c.guides.map((g) => g.bookie))];
+  return `<section class="bonus-hero">
+      <span class="eyebrow">${HERO[tab]}</span>
+      <p class="bonus-total"><b>${fmt.eur(total)}</b> en total</p>
+      ${ranges.length ? `<p class="muted small">Entre ${fmt.eur0(ranges.reduce((s, r) => s + r.low, 0))} y ${fmt.eur0(ranges.reduce((s, r) => s + r.high, 0))}, según las cuotas que encuentres. Estimación prudente.</p>` : tab === 'done' && list.length ? '<p class="muted small">Lo que anotaste al completar cada bono (o su valor estimado si no lo anotaste).</p>' : ''}
     </section>
-    <div class="cards">${guides.map(guideCard).join('')}</div>`;
+    <nav class="status-tabs" aria-label="Estado de los bonos">${WELCOME_TABS.map(([k, t]) => `<button class="status-tab ${k === tab ? 'is-active' : ''}" data-act="welcome-tab" data-tab="${k}" ${k === tab ? 'aria-current="true"' : ''}>${t}<span>${counts[k]}</span></button>`).join('')}</nav>
+    <section class="bonus-filters" aria-label="Filtros">
+      <div class="field"><span class="field-label">Casas de apuestas</span>
+        <div class="chips">${bookNames.map((name) => `<button class="chip ${books.includes(name) ? 'is-on' : ''}" data-act="welcome-book" data-name="${esc(name)}" aria-pressed="${books.includes(name)}">${esc(name)}</button>`).join('')}${books.length ? '<button class="chip chip-clear" data-act="welcome-book-all">Todas</button>' : ''}</div>
+      </div>
+      <div class="field"><span class="field-label">Beneficio</span>
+        <div class="range-pair">
+          <label class="field-input"><input data-k="ui.welcomeMin" inputmode="decimal" value="${esc(ui.welcomeMin ?? '')}" placeholder="0" aria-label="Beneficio mínimo"><span class="unit">€</span></label>
+          <span class="muted">a</span>
+          <label class="field-input"><input data-k="ui.welcomeMax" inputmode="decimal" value="${esc(ui.welcomeMax ?? '')}" placeholder="sin límite" aria-label="Beneficio máximo"><span class="unit">€</span></label>
+        </div>
+      </div>
+    </section>
+    <div class="bonus-list">${list.length ? list.map((x) => bonusCard(x.g, x.st, x)).join('') : emptyWelcome(tab, filtered)}</div>`;
 }
 
-function guideCard(g) {
+function emptyWelcome(tab, filtered) {
+  if (filtered) return '<div class="empty panel"><p>Ningún bono cumple los filtros.</p><button class="btn btn-sm" data-act="welcome-clear">Quitar filtros</button></div>';
+  const text = {
+    todo: ['¡Los tienes todos empezados o hechos!', 'Mira «En curso» para seguir por donde ibas.'],
+    active: ['No tienes ningún bono a medias.', 'Elige uno en «Sin hacer» y pulsa «Estoy en ello».'],
+    done: ['Aún no has completado ninguno.', 'Cuando acabes un bono, márcalo y aparecerá aquí con lo que ganaste.'],
+    skip: ['No has descartado ningún bono.', 'Si uno no te interesa, pulsa «No me interesa» y se queda aquí por si cambias de idea.'],
+  }[tab];
+  return `<div class="empty panel"><p>${text[0]}</p><p class="muted small">${text[1]}</p></div>`;
+}
+
+function bonusCard(g, st, { value: v, real }) {
   const kind = kindOf(g.kind);
-  const started = startedFrom(g.id);
-  const done = !!state.doneGuides[g.id] || started?.status === 'done';
-  const steps = kind.steps(g.params || {}, g.bookie);
+  const p = g.params || {};
+  const offer = state.offers.find((o) => o.from === g.id && o.status !== 'skip');
+  const steps = kind.steps(p, g.bookie);
+  const doneSteps = offer ? (offer.done || []).length : 0;
   const link = { href: g.url || bookieHome(g.bookie), exact: false };
-  return `<article class="guide ${done ? 'is-done' : ''}">
-    <header class="guide-head">
-      <div><b class="guide-bookie">${esc(g.bookie)}</b><span class="muted small">${esc(kind.label)}</span>${g.example ? ' <span class="tag tag-example">Ejemplo</span>' : ''}</div>
-      <div class="guide-value"><span class="muted small">Valor estimado</span><b>${fmt.signedEur(value(g))}</b><span class="muted small">${esc(rangeText(g))}</span></div>
-    </header>
-    <h3>${esc(g.title || kind.title(g.params || {}))}</h3>
-    ${g.conditions ? `<details class="steps-preview"><summary>Condiciones${g.reviewed ? ` (revisadas en ${esc(reviewedLabel(g.reviewed))})` : ''}</summary><p class="cond">${esc(g.conditions)}</p></details>` : ''}
-    <details class="steps-preview"><summary>Paso a paso (${steps.length} pasos)</summary><ol>${steps.map((s) => `<li>${esc(s.text)}</li>`).join('')}</ol></details>
-    <footer class="guide-foot">
-      ${done ? '<span class="pill pill-done">Hecho</span>' : started
-        ? `<button class="btn btn-primary btn-sm" data-act="bonos-goto" data-id="${started.id}">${icon('arrow', 15)} Continuar en Mis bonos</button>`
-        : `<button class="btn btn-primary btn-sm" data-act="guide-start" data-id="${esc(g.id)}" data-source="guides">${icon('arrow', 15)} Empezar este bono</button>`}
-      ${g.howto ? `<a class="btn btn-sm" href="#guia" data-act="guide-open" data-lesson="casa-${esc(g.id)}">${icon('book', 15)} Cómo se hace</a>` : ''}
-      ${extLink(link, `Abrir ${g.bookie}`, g.bookie)}
-      <button class="btn btn-ghost btn-sm" data-act="guide-done" data-id="${esc(g.id)}">${done ? 'Deshacer' : 'Ya lo hice'}</button>
+  const tags = [kind.label, levelOf(g), C.num(p.minDeposit) > 0 ? `Depósito mín. ${e0(p.minDeposit)}` : '', C.num(p.expiryDays) > 0 ? `Caduca a los ${C.num(p.expiryDays)} días` : ''].filter(Boolean);
+  const r = st === 'done' && real ? null : valueRange(g);
+  let primary = '';
+  let secondary = '';
+  if (st === 'todo') {
+    primary = `${g.howto ? `<a class="btn btn-primary" href="#guia" data-act="guide-open" data-lesson="casa-${esc(g.id)}">Ver cómo se hace ${icon('arrow', 15)}</a>` : `<button class="btn btn-primary" data-act="guide-start" data-id="${esc(g.id)}" data-source="guides">Empezar ${icon('arrow', 15)}</button>`}${extLink(link, `Abrir ${g.bookie}`, g.bookie, 'btn-ghost')}`;
+    secondary = `<button class="btn btn-ghost btn-sm" data-act="welcome-skip" data-id="${esc(g.id)}">No me interesa</button>
+      <button class="btn btn-outline" data-act="guide-done" data-id="${esc(g.id)}">${icon('check', 15)} Ya lo he hecho</button>
+      <button class="btn btn-outline" data-act="welcome-start" data-id="${esc(g.id)}">${icon('bolt', 15)} Estoy en ello</button>`;
+  } else if (st === 'active') {
+    primary = `<button class="btn btn-primary" data-act="guide-start" data-id="${esc(g.id)}" data-source="guides">Seguir con el paso ${Math.min(doneSteps + 1, steps.length)} ${icon('arrow', 15)}</button>${g.howto ? `<a class="btn btn-ghost" href="#guia" data-act="guide-open" data-lesson="casa-${esc(g.id)}">${icon('book', 15)} Cómo se hace</a>` : ''}`;
+    secondary = `<button class="btn btn-outline" data-act="guide-done" data-id="${esc(g.id)}">${icon('check', 15)} Ya lo he hecho</button>`;
+  } else if (st === 'done') {
+    primary = `<span class="pill pill-done">${icon('check', 13)} Hecho</span>`;
+    secondary = `<button class="btn btn-ghost btn-sm" data-act="welcome-undo" data-id="${esc(g.id)}">Deshacer</button>`;
+  } else {
+    primary = '<span class="pill pill-skip">Descartado</span>';
+    secondary = `<button class="btn btn-outline" data-act="welcome-undo" data-id="${esc(g.id)}">Recuperar</button>`;
+  }
+  return `<article class="bonus-card is-${st}">
+    <div class="bc-main">
+      <div class="bc-head"><b class="bc-bookie">${esc(g.bookie)}</b>${g.example ? '<span class="tag tag-example">Ejemplo</span>' : ''}</div>
+      <h3 class="bc-title">${esc(g.title || kind.title(p))}</h3>
+      <p class="bc-desc">${esc(shortDesc(g))}</p>
+      <div class="bc-tags">${tags.map((t) => `<span class="bc-tag">${esc(t)}</span>`).join('')}</div>
+      ${st === 'active' ? `<div class="bc-progress"><span class="progress"><i style="width:${Math.round((doneSteps / Math.max(1, steps.length)) * 100)}%"></i></span><span class="muted small">${doneSteps} de ${steps.length} pasos</span></div>` : ''}
+      ${g.conditions && st !== 'done' ? `<details class="steps-preview"><summary>Condiciones${g.reviewed ? ` (revisadas en ${esc(reviewedLabel(g.reviewed))})` : ''}</summary><p class="cond">${esc(g.conditions)}</p></details>` : ''}
+    </div>
+    <div class="bc-value">
+      <span class="eyebrow">${st === 'done' ? (real ? 'Ganaste' : 'Valía') : 'Lo que vale'}</span>
+      <b class="${v >= 0 ? 'pos' : 'neg'}">${fmt.signedEur(v)}</b>
+      ${r ? `<span class="muted small">entre ${fmt.eur0(r.low)} y ${fmt.eur0(r.high)}</span>` : ''}
+    </div>
+    <footer class="bc-foot">
+      <div class="bc-primary">${primary}</div>
+      <div class="bc-secondary">${secondary}</div>
     </footer>
   </article>`;
 }
@@ -209,6 +317,15 @@ function addOfferForm() {
 function refreshBonos() {
   const el = document.getElementById('new-offer-value');
   if (el && state.ui.newOffer) el.textContent = fmt.signedEur(value(state.ui.newOffer));
+  // Filtro de beneficio: se repinta la pestaña sin perder el campo en el que escribes.
+  const active = document.activeElement;
+  const k = active?.dataset?.k;
+  if (k === 'ui.welcomeMin' || k === 'ui.welcomeMax') {
+    const pos = active.selectionStart;
+    render();
+    const again = document.querySelector(`[data-k="${k}"]`);
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch { /* sin cursor */ } }
+  }
 }
 
 route('bonos', { render: renderBonos, refresh: refreshBonos, nav: 'bonos' });
@@ -245,9 +362,51 @@ registerActions({
     if (item && !item.locked) startFromSource(item, b.dataset.source);
   },
   'guide-done': (b) => {
-    if (state.doneGuides[b.dataset.id]) delete state.doneGuides[b.dataset.id];
-    else state.doneGuides[b.dataset.id] = true;
+    const id = b.dataset.id;
+    const g = content().guides.find((x) => x.id === id);
+    state.doneGuides[id] = true;
+    // Si lo tenías en curso, se cierra en Mis bonos.
+    state.offers.filter((o) => o.from === id && (o.status === 'active' || o.status === 'todo')).forEach((o) => { o.status = 'done'; });
+    if (state.flow && !state.offers.some((o) => o.id === state.flow.offerId && o.status !== 'done')) state.flow = null;
     save();
+    toast(`${g?.bookie || 'Bono'} pasa a Completados. Anota lo que ganaste en Beneficios.`, 'good');
+    render();
+  },
+  'welcome-tab': (b) => { state.ui.welcomeTab = b.dataset.tab; save(); render(); },
+  'welcome-book': (b) => {
+    const name = b.dataset.name;
+    const set2 = new Set(state.ui.welcomeBooks || []);
+    if (set2.has(name)) set2.delete(name); else set2.add(name);
+    state.ui.welcomeBooks = [...set2];
+    save();
+    render();
+  },
+  'welcome-book-all': () => { state.ui.welcomeBooks = []; save(); render(); },
+  'welcome-clear': () => { Object.assign(state.ui, { welcomeBooks: [], welcomeMin: '', welcomeMax: '' }); save(); render(); },
+  'welcome-start': (b) => {
+    const g = content().guides.find((x) => x.id === b.dataset.id && !x.locked);
+    if (!g) return;
+    if (state.doneGuides[g.id] === 'skip') delete state.doneGuides[g.id];
+    offerFromSource(g, 'guides');
+    save();
+    toast(`${g.bookie} pasa a «En curso». Pulsa «Seguir» cuando quieras hacer el siguiente paso.`, 'good');
+    render();
+  },
+  'welcome-skip': (b) => {
+    const g = content().guides.find((x) => x.id === b.dataset.id);
+    state.doneGuides[b.dataset.id] = 'skip';
+    save();
+    toast(`${g?.bookie || 'Bono'} pasa a Descartados. Puedes recuperarlo cuando quieras.`);
+    render();
+  },
+  'welcome-undo': (b) => {
+    const id = b.dataset.id;
+    delete state.doneGuides[id];
+    // Los descartados vuelven a «Sin hacer»; si estaba hecho desde Mis bonos, vuelve a «En curso».
+    state.offers = state.offers.filter((o) => !(o.from === id && o.status === 'skip'));
+    state.offers.filter((o) => o.from === id && o.status === 'done').forEach((o) => { o.status = 'active'; });
+    save();
+    toast(`Recuperado: vuelve a «${guideStatus(id) === 'active' ? 'En curso' : 'Sin hacer'}».`);
     render();
   },
   'toggle-add-offer': () => { state.ui.addOffer = !state.ui.addOffer; if (!state.ui.addOffer) state.ui.newOffer = null; render(); },
