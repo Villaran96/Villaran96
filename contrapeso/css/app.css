@@ -824,6 +824,16 @@ button.th:hover, .th.is-sorted { color: var(--fg); }
   border: 1px solid var(--line);
 }
 .ctx > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* Buscador de partido de la calculadora */
+.ctx-pick { display: flex; flex-direction: column; gap: 8px; }
+.ctx-pick .field { margin: 0; }
+.pick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pick-list li { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.pick-ev { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pick-ev b { font-weight: 600; }
+.pick-sels { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-sels .chip { padding: 4px 10px; }
+.pick-sels .chip b { color: var(--lay-ink); font-variant-numeric: tabular-nums; }
 .ctx b { font-weight: 600; }
 .ctx span { font-size: 13px; color: var(--fg-2); }
 

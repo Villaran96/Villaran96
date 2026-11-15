@@ -2,7 +2,7 @@
 
 import {
   state, C, O, n, nz, save, render, go, route, registerActions, field, select, seg, money, pageHead,
-  contextBanner, flowBar, logBet, currentRoute, setBetfairStakeHook,
+  contextBanner, flowBar, logBet, currentRoute, setBetfairStakeHook, odds, layLinkOf,
 } from '../core.js';
 import { fmt, esc, icon, sign, copyText } from '../util.js';
 import { TIPS } from '../data.js';
@@ -49,7 +49,7 @@ function renderBackLay() {
   <p class="calc-use">${icon('info', 15)} La de todos los días: calificantes y freebets de Bet365, DAZN Bet, Sportium y Retabet, y el reembolso de Winamax.</p>
   <div class="calc-grid">
     <section class="panel">
-      ${contextBanner(c.context, 'bl-clear')}
+      ${contextBanner(c.context, 'bl-clear') || matchPicker(c)}
       <div class="field"><span class="field-label">Tipo de apuesta <a class="link small" href="#guia" data-act="guide-open" data-lesson="g4">¿Cuál es la mía?</a></span>
         ${seg('calc.bl.type', [['normal', 'Calificante'], ['snr', 'Freebet SNR'], ['sr', 'Freebet SR'], ['refund', 'Reembolso']])}
         <span class="field-hint">${esc(TIPS[c.type] || '')}</span>
@@ -127,7 +127,68 @@ function backLayResult() {
     </div>`;
 }
 
+/* ------------------------------------------------------------ partido de la calculadora */
+
+// Sin partido (desde un bono o con cuotas escritas a mano) se puede buscar uno: la calculadora
+// toma su cuota en contra y el botón de Betfair.es abre su mercado con el importe.
+function matchPicker(c) {
+  return `<div class="ctx-pick">
+    <label class="field" for="f-calc-bl-pick"><span class="field-label">Partido <span class="muted">(opcional)</span></span>
+      <span class="field-input with-icon">${icon('search', 16)}<input id="f-calc-bl-pick" data-k="calc.bl.pick" type="search" value="${esc(c.pick || '')}" placeholder="Busca un equipo para ir a su mercado en Betfair.es" autocomplete="off"></span></label>
+    <div id="bl-pick-results">${pickResults(c.pick)}</div>
+  </div>`;
+}
+
+/** El exchange de un partido para la calculadora: Betfair.es si está, si no el primero. */
+const exchangeOf = (ev) => ev.books.find((b) => b.key === 'betfair_es') || ev.books.find((b) => b.exchange);
+
+function pickResults(query) {
+  const q = O.normalizeText(query || '');
+  if (q.length < 3) return '';
+  const now = Date.now();
+  const found = odds.events
+    .filter((ev) => Date.parse(ev.start) > now && exchangeOf(ev) && O.normalizeText(`${ev.home} ${ev.away}`).includes(q))
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .slice(0, 5);
+  if (!found.length) return `<p class="muted small">No hay partidos con «${esc(query)}» y cuota en contra. ${odds.events.length ? '' : 'Todavía no se han cargado cuotas.'}</p>`;
+  return `<ul class="pick-list">${found.map((ev) => {
+    const ex = exchangeOf(ev);
+    const picks = Object.entries(ex.m).sort(([a], [b]) => (a === 'h2h' ? -1 : b === 'h2h' ? 1 : a.localeCompare(b))).flatMap(([mk, outs]) => Object.entries(outs).filter(([, p]) => p.lay > 1).map(([ok, p]) => ({ mk, ok, p })));
+    return `<li><span class="pick-ev"><b>${esc(ev.home)} – ${esc(ev.away)}</b><span class="muted small">${esc(ev.league || '')} · ${esc(fmt.date(ev.start))} ${esc(fmt.time(ev.start))} · ${esc(ex.title)}</span></span>
+      <span class="pick-sels">${picks.map(({ mk, ok, p }) => `<button type="button" class="chip" data-act="bl-pick" data-ev="${esc(ev.id)}" data-mk="${esc(mk)}" data-ok="${esc(ok)}" title="${esc(`${O.marketLabel(mk, ev)}: ${O.outcomeLabel(ev, mk, ok).text} en contra a ${fmt.odds(p.lay)}`)}">${esc(O.outcomeLabel(ev, mk, ok).code)}${mk.startsWith('tot:') ? ` ${esc(mk.slice(4).replace('.', ','))}` : ''} <b>${fmt.odds(p.lay)}</b></button>`).join('')}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+function pickMatch(b) {
+  const ev = odds.events.find((e) => e.id === b.dataset.ev);
+  if (!ev) return;
+  const { mk, ok } = b.dataset;
+  const ex = exchangeOf(ev);
+  const p = ex?.m?.[mk]?.[ok];
+  if (!p?.lay) return;
+  const label = O.outcomeLabel(ev, mk, ok);
+  const row = {
+    event: ev, mk, ok, start: Date.parse(ev.start), marketLabel: O.marketLabel(mk, ev), label,
+    exKey: ex.key, exTitle: ex.title, lay: p.lay, laySize: Number.isFinite(p.size) ? p.size : null,
+    layMarketId: ex.ids?.[mk] || null, layEventId: ex.eventId || null, layLink: p.link || ex.link || null,
+  };
+  const ll = layLinkOf(row);
+  const c = state.calc.bl;
+  Object.assign(c, {
+    lay: p.lay,
+    pick: '',
+    context: {
+      event: `${ev.home} – ${ev.away}`, league: ev.league, start: row.start, market: row.marketLabel, sel: label.text, exchange: ex.title,
+      layHref: ll.href, layExact: ll.exact, laySize: row.laySize, layLink: ll,
+    },
+  });
+  save();
+  render();
+}
+
 function refreshBackLay() {
+  const pick = document.getElementById('bl-pick-results');
+  if (pick) pick.innerHTML = pickResults(state.calc.bl.pick);
   const el = document.getElementById('bl-result');
   if (el) el.innerHTML = backLayResult();
   const lab = document.getElementById('adjust-label');
@@ -292,6 +353,7 @@ route('casino', { render: renderCasino, refresh: refresher('casino-result', casi
 
 registerActions({
   'bl-clear': () => { state.calc.bl.context = null; save(); render(); },
+  'bl-pick': pickMatch,
   'bl-reset-adjust': () => { state.calc.bl.adjust = 0; save(); render(); },
   'copy-instr': (b) => copyText(b.dataset.text),
   'bl-log': () => {
