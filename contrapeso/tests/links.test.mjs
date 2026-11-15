@@ -41,3 +41,39 @@ test('el equipo para buscar va sin siglas de club y los enlaces se limpian', () 
     bet365: 'https://www.bet365.es/#/AX/K^{query}/', winamax: 'http://inseguro.es/{query}', sportium: 'https://www.sportium.es/sin-hueco', otra: 'https://x.es/{query}',
   }), { bet365: 'https://www.bet365.es/#/AX/K^{query}/' });
 });
+
+import {
+  betfairTicket, betfairEntryUrl, betfairCompetitionId, encodeTicket, decodeTicket, betfairTicketUrl,
+} from '../js/links.js';
+
+test('betfair: billete de una fila 1X2 con importe y cuota de la calculadora', () => {
+  const row = { mk: 'h2h', ok: 'draw', lay: 4.2, event: { home: 'Rayo Vallecano', away: 'Valencia', start: '2026-11-21T15:15:00Z', league: 'La Liga - Spain' } };
+  const t = betfairTicket(row, { stake: 12.345 });
+  assert.deepEqual(t, {
+    v: 1, home: 'Rayo Vallecano', away: 'Valencia', start: '2026-11-21T15:15:00Z', league: 'La Liga - Spain', sel: 'draw', side: 'lay', odds: 4.2, stake: 12.35, marketId: null,
+  });
+  assert.equal(betfairTicket(row, { odds: 4.1 }).odds, 4.1, 'la cuota escrita en la calculadora manda');
+  assert.equal(betfairTicket({ ...row, mk: 'totals' }), null, 'solo 1X2');
+  assert.equal(betfairTicket({ ...row, ok: 'over' }), null);
+});
+
+test('betfair: entra en el mercado si se conoce; si no, en la liga o en el fútbol', () => {
+  assert.equal(betfairEntryUrl({ marketId: '1.265235089' }), 'https://www.betfair.es/exchange/plus/football/market/1.265235089');
+  assert.equal(betfairEntryUrl({ league: 'La Liga - Spain' }), 'https://www.betfair.es/exchange/plus/es/f%C3%BAtbol/x-apuestas-117');
+  assert.equal(betfairEntryUrl({ league: 'Liga de Ecuador' }), 'https://www.betfair.es/exchange/plus/es/f%C3%BAtbol-apuestas-1');
+  assert.equal(betfairCompetitionId('Premier League'), 10932509);
+  assert.equal(betfairCompetitionId('Serie A - Italy'), 81);
+  assert.equal(betfairCompetitionId('Serie A - Brazil'), null);
+  assert.equal(betfairCompetitionId('Bundesliga'), 59);
+  assert.equal(betfairCompetitionId('Ligue 1'), 55);
+  assert.equal(betfairCompetitionId('LaLiga 2 - España'), null);
+});
+
+test('betfair: el billete va en la dirección detrás de # y se lee igual (con tildes)', () => {
+  const t = { v: 1, home: 'Atlético de Madrid', away: 'Málaga', sel: 'away', side: 'lay', odds: 3.5, stake: 20, league: 'La Liga' };
+  const url = betfairTicketUrl(t);
+  assert.match(url, /^https:\/\/www\.betfair\.es\/exchange\/plus\/es\/f%C3%BAtbol\/x-apuestas-117#contrapeso=[A-Za-z0-9_-]+$/);
+  assert.deepEqual(decodeTicket(url.split('#contrapeso=')[1]), t);
+  assert.deepEqual(decodeTicket(encodeTicket(t)), t);
+  assert.equal(decodeTicket('basura!'), null);
+});

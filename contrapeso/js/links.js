@@ -90,3 +90,75 @@ export function cleanSearchLinks(obj) {
 }
 
 export const validBetfairTemplate = (t) => isHttps(t) && /betfair/i.test(t) && /\{(marketId|eventId)\}/.test(t);
+
+/* ------------------------------------------------------------------------------
+ * «Billete» para la extensión «Contrapeso para Betfair» (carpeta extension/).
+ * El botón de Betfair abre Betfair.es con #contrapeso=<billete> en la dirección. La
+ * extensión, en el navegador del usuario, busca el partido, pulsa «en contra» en la
+ * selección y escribe el importe. La apuesta la confirma siempre el usuario.
+ * Lo que va detrás de # no sale del navegador: Betfair no lo recibe.
+ * ---------------------------------------------------------------------------- */
+
+const BETFAIR_ES = 'https://www.betfair.es/exchange/plus';
+
+/** Id de competición de Betfair a partir del nombre de la liga (solo las que se usan). */
+export function betfairCompetitionId(league) {
+  const s = String(league || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (/\b(2|segunda|hypermotion)\b/.test(s)) return null;
+  if (/la ?liga|primera division/.test(s)) return 117;
+  if (/premier league/.test(s) && !/(russia|rusia|scotland|escocia|ukrain|ucrania|egypt|egipto|kazakh|ghana|israel)/.test(s)) return 10932509;
+  if (/serie a\b/.test(s) && !/(brazil|brasil|ecuador)/.test(s)) return 81;
+  if (/bundesliga/.test(s) && !/(austria|2\.|zweite|women|femenina)/.test(s)) return 59;
+  if (/ligue 1/.test(s)) return 55;
+  if (/champions league/.test(s) && !/(women|femenin|caf|afc|concacaf)/.test(s)) return 228;
+  if (/europa league/.test(s)) return 2005;
+  return null;
+}
+
+/**
+ * Billete de una fila del oddsmatcher (solo 1X2: local, empate o visitante).
+ * stake y odds son el importe y la cuota en contra de la calculadora, si se conocen.
+ */
+export function betfairTicket(row, { stake, odds, marketId } = {}) {
+  if (!row?.event || row.mk !== 'h2h' || !['home', 'draw', 'away'].includes(row.ok)) return null;
+  return {
+    v: 1,
+    home: row.event.home,
+    away: row.event.away,
+    start: row.event.start || row.start || null,
+    league: row.event.league || '',
+    sel: row.ok,
+    side: 'lay',
+    odds: Number(odds ?? row.lay) || null,
+    stake: Number(stake) > 0 ? Math.round(Number(stake) * 100) / 100 : null,
+    marketId: marketId || null,
+  };
+}
+
+/** Dónde entra el billete en Betfair.es: el mercado si se conoce, si no la liga o el fútbol. */
+export function betfairEntryUrl(ticket) {
+  if (ticket?.marketId && /^1\.\d+$/.test(ticket.marketId)) return `${BETFAIR_ES}/football/market/${ticket.marketId}`;
+  const comp = betfairCompetitionId(ticket?.league);
+  return comp ? `${BETFAIR_ES}/es/f%C3%BAtbol/x-apuestas-${comp}` : `${BETFAIR_ES}/es/f%C3%BAtbol-apuestas-1`;
+}
+
+const b64 = typeof btoa === 'function' ? btoa : (s) => Buffer.from(s, 'binary').toString('base64');
+const unb64 = typeof atob === 'function' ? atob : (s) => Buffer.from(s, 'base64').toString('binary');
+
+/** Billete → texto seguro para una URL (base64url de JSON en UTF-8). */
+export function encodeTicket(ticket) {
+  const bin = String.fromCharCode(...new TextEncoder().encode(JSON.stringify(ticket)));
+  return b64(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decodeTicket(text) {
+  try {
+    const bin = unb64(String(text).replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+  } catch {
+    return null;
+  }
+}
+
+/** Dirección completa que abre el botón: entrada en Betfair.es + #contrapeso=<billete>. */
+export const betfairTicketUrl = (ticket) => `${betfairEntryUrl(ticket)}#contrapeso=${encodeTicket(ticket)}`;

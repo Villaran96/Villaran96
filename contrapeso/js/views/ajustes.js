@@ -4,6 +4,7 @@
 import {
   state, session, odds, O, C, nz, save, render, go, route, registerActions, field, select, seg, pageHead, statusHTML,
   loadOdds, ODDS_CACHE_KEY, plans, applyTheme, paintAccount, defaults, api, assumptions, can, lockCard, currentAlerts, refreshSession,
+  hasBetfairHelper,
 } from '../core.js';
 import {
   esc, icon, toast, download, copyText, storage, isoDay, fmt,
@@ -44,6 +45,20 @@ const EXCHANGES = [
   ['matchbook', 'Matchbook'],
   ['smarkets', 'Smarkets'],
 ];
+
+/** Extensión «Contrapeso para Betfair»: marca la apuesta en contra y el importe en Betfair.es. */
+function betfairHelperSection() {
+  const on = hasBetfairHelper();
+  return `<section class="panel" id="extension-betfair">
+    <div class="panel-head"><h2>${icon('external', 16)} Extensión de Betfair</h2><span class="pill ${on ? 'pill-ok' : ''}">${on ? 'Instalada' : 'Sin instalar'}</span></div>
+    <p class="muted small">Con ella, el botón de Betfair del oddsmatcher y de la calculadora te lleva al partido en Betfair.es, pulsa «en contra» en la selección (por ejemplo, Empate) y escribe el importe que te da la calculadora. Si la cuota ha cambiado, te avisa. La apuesta la confirmas tú con «Realizar apuesta».</p>
+    ${on ? `<p class="small ok">${icon('check', 14)} Lista en este navegador. Abre cualquier partido del oddsmatcher y pulsa el botón de Betfair.</p>` : `<ol class="how">
+      <li><span>Abre <b>chrome://extensions</b> (en Edge, <b>edge://extensions</b>) en una pestaña nueva y activa el <b>Modo de desarrollador</b>.</span><button class="btn btn-ghost btn-xs" data-act="ext-copy" data-text="chrome://extensions">Copiar</button></li>
+      <li><span>Pulsa <b>Cargar descomprimida</b> y elige la carpeta <b>extension</b> que está dentro de la carpeta de Contrapeso.</span></li>
+      <li><span>Vuelve aquí y recarga la página: arriba pondrá «Instalada».</span></li>
+    </ol>`}
+  </section>`;
+}
 
 function sourceSection() {
   const s = state.settings;
@@ -170,6 +185,7 @@ function renderAjustes() {
     </div>
     <p class="field-hint">Pon la comisión que te cobra tu cuenta. Cambia el rating del oddsmatcher y todos los cálculos.</p>
   </section>
+  ${betfairHelperSection()}
   <section class="panel">
     <div class="panel-head"><h2>Cómo valorar los bonos</h2><button class="btn btn-ghost btn-sm" data-act="assumptions-reset">Volver a los valores prudentes</button></div>
     <p class="muted small">Con estos números se calcula el «valor estimado» de cada bono. Vienen prudentes, pensados para quien empieza y usa cuotas moderadas: un bono de 200 € en freebets queda en unos 110–130 €. Con cuotas más altas y más saldo en Betfair se saca algo más.</p>
@@ -255,6 +271,10 @@ export function importData(text) {
 }
 
 registerActions({
+  'ext-copy': async (b) => {
+    const ok = await copyText(b.dataset.text);
+    toast(ok ? `Copiado: ${b.dataset.text}. Pégalo en la barra de direcciones.` : `Escribe ${b.dataset.text} en la barra de direcciones.`, ok ? 'good' : 'warn');
+  },
   'assumptions-reset': () => {
     state.settings.assumptions = { ...defaults().settings.assumptions };
     save();

@@ -265,7 +265,7 @@ function detailCalc(r, mode) {
   return `${edited ? `<p class="small warn">${icon('info', 14)} Calculado con las cuotas que has escrito.</p>` : ''}
     <ol class="how">
       <li><span>Apuesta <b>${fmt.eur(stake)}</b>${free ? ' de tu apuesta gratis' : ''} <b class="back-ink">a favor</b> de «${esc(sel)}» (${esc(r.marketLabel)}) en <b>${esc(r.bookTitle)}</b> a <b>${fmt.odds(back)}</b>.</span>${extLink(backLinkOf(r), r.bookTitle, evName)}</li>
-      <li><span>Apuesta <b>${fmt.eur(res.layStake)}</b> <b class="lay-ink">en contra</b> de «${esc(sel)}» en <b>${esc(r.exTitle)}</b> a <b>${fmt.odds(lay)}</b>. Necesitas <b>${fmt.eur(res.liability)}</b> de saldo en el exchange (responsabilidad).</span>${extLink(layLinkOf(r), r.exTitle, evName)}</li>
+      <li><span>Apuesta <b>${fmt.eur(res.layStake)}</b> <b class="lay-ink">en contra</b> de «${esc(sel)}» en <b>${esc(r.exTitle)}</b> a <b>${fmt.odds(lay)}</b>. Necesitas <b>${fmt.eur(res.liability)}</b> de saldo en el exchange (responsabilidad).</span>${extLink(layLinkOf(r, { stake: res.layStake, odds: lay }), r.exTitle, evName)}</li>
       <li><span>Pase lo que pase, el resultado es <b class="${res.profit >= 0 ? 'pos' : 'neg'}">${fmt.signedEur(res.profit)}</b>${mode === 'refund' ? ' (si pierde la apuesta a favor, contando lo que sacas del reembolso)' : ''}.</span></li>
     </ol>
     <div class="table-wrap"><table class="outcomes">

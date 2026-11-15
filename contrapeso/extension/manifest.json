@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Contrapeso para Betfair",
+  "version": "1.0.0",
+  "description": "Abre en Betfair.es el partido del oddsmatcher de Contrapeso, marca la selección en contra y escribe el importe de la calculadora. La apuesta la confirmas tú.",
+  "icons": { "128": "icon-128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.betfair.es/exchange/*"],
+      "js": ["betfair.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["contrapeso.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

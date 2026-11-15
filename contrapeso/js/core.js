@@ -4,7 +4,9 @@
 import * as C from './calc.js';
 import * as O from './odds.js';
 import * as api from './api.js';
-import { searchTerm, fillSearch, fillBetfair } from './links.js';
+import {
+  searchTerm, fillSearch, fillBetfair, betfairTicket, betfairEntryUrl, encodeTicket, decodeTicket,
+} from './links.js';
 import { cleanWallet, emptyWallet } from './wallet.js';
 import { pickAlerts, alertLine, cleanAlerts } from './alerts.js';
 import {
@@ -480,9 +482,34 @@ export function backLinkOf(row) {
     || { href: bookieHome(row.bookKey) || bookieHome(row.bookTitle), exact: false, kind: 'home' };
 }
 
-export function layLinkOf(row) {
+/** La extensión «Contrapeso para Betfair» está instalada en este navegador (lo marca ella). */
+export const hasBetfairHelper = () => typeof document !== 'undefined' && !!document.documentElement.dataset.cpBetfair;
+
+// La calculadora da su importe y su cuota en contra en el momento del clic (pueden haber cambiado).
+let betfairStakeHook = null;
+export function setBetfairStakeHook(fn) { betfairStakeHook = fn; }
+
+/**
+ * Enlace a Betfair con billete para la extensión: entra en el mercado (si se conoce su
+ * número) o en la liga, y la extensión marca la selección en contra con el importe.
+ * opts: { stake, odds } de la calculadora.
+ */
+function betfairTicketLink(row, opts, tpl) {
+  const marketId = row.exKey === 'betfair_es' ? row.layMarketId : null;
+  const ticket = betfairTicket(row, { ...opts, marketId });
+  if (!ticket) return null;
+  const base = (marketId && tpl && fillBetfair(tpl, { marketId, eventId: row.layEventId, sport: row.event?.sport })) || betfairEntryUrl(ticket);
+  const sure = !!ticket.marketId || hasBetfairHelper();
+  return { href: `${base}#contrapeso=${encodeTicket(ticket)}`, base, exact: sure, kind: sure ? 'event' : 'home', ticket };
+}
+
+export function layLinkOf(row, opts = {}) {
   if (odds.source === 'demo') return SIM_LINK;
   const tpl = odds.betfairTemplate || state.settings.betfairTemplate || site().betfairTemplate;
+  if (/^betfair/.test(row.exKey || '')) {
+    const withTicket = betfairTicketLink(row, opts, tpl);
+    if (withTicket) return withTicket;
+  }
   if (row.exKey === 'betfair_es' && tpl) {
     const href = fillBetfair(tpl, { marketId: row.layMarketId, eventId: row.layEventId, sport: row.event?.sport });
     if (href) return { href, exact: true, kind: 'event' };
@@ -499,7 +526,8 @@ const linkTitle = (link, label, copy) => (link.kind === 'event' || link.exact
 
 /** Atributos comunes de los enlaces a la casa o al exchange. */
 export function extAttrs(link, label, copy) {
-  return `href="${esc(link.href)}" target="_blank" rel="noopener" data-act="ext" data-exact="${link.exact ? 1 : 0}" data-kind="${esc(link.kind || (link.exact ? 'event' : 'home'))}" data-term="${esc(link.term || '')}" data-copy="${esc(copy)}" data-site="${esc(label)}" title="${esc(linkTitle(link, label, copy))}"`;
+  const ticket = link.ticket ? ` data-ticket="${esc(encodeTicket(link.ticket))}" data-base="${esc(link.base || link.href.split('#')[0])}"` : '';
+  return `href="${esc(link.href)}"${ticket} target="_blank" rel="noopener" data-act="ext" data-exact="${link.exact ? 1 : 0}" data-kind="${esc(link.kind || (link.exact ? 'event' : 'home'))}" data-term="${esc(link.term || '')}" data-copy="${esc(copy)}" data-site="${esc(label)}" title="${esc(linkTitle(link, label, copy))}"`;
 }
 
 /** Botón que abre la casa o el exchange; si no hay enlace al partido, copia el partido. */
@@ -511,6 +539,23 @@ export function extLink(link, label, copy, cls = '') {
 }
 
 export async function onExtLink(el) {
+  // Enlace a Betfair con billete: se rehace ahora (antes de que el navegador lo abra) con el
+  // importe y la cuota que tenga la calculadora en este momento.
+  if (el.dataset.ticket) {
+    const t = decodeTicket(el.dataset.ticket);
+    const live = t && betfairStakeHook ? betfairStakeHook(t, el) : null;
+    if (t) {
+      if (live?.stake > 0) t.stake = Math.round(live.stake * 100) / 100;
+      if (live?.odds > 1) t.odds = live.odds;
+      el.href = `${el.dataset.base}#contrapeso=${encodeTicket(t)}`;
+    }
+    if (!hasBetfairHelper()) {
+      const ok = await copyQuiet(el.dataset.copy);
+      toast(`Abrimos ${el.dataset.site}${t?.marketId ? ' en el partido' : ' en la liga'}${ok ? ` y copiamos «${el.dataset.copy}»` : ''}. Con la extensión «Contrapeso para Betfair» entra sola en el partido, marca la selección en contra y escribe el importe (Ajustes → Extensión de Betfair).`);
+      return;
+    }
+    return;
+  }
   if (el.dataset.exact === '1') return;
   const ok = await copyQuiet(el.dataset.copy);
   if (el.dataset.kind === 'search') {

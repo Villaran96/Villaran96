@@ -2,7 +2,7 @@
 
 import {
   state, C, O, n, nz, save, render, go, route, registerActions, field, select, seg, money, pageHead,
-  contextBanner, flowBar, logBet,
+  contextBanner, flowBar, logBet, currentRoute, setBetfairStakeHook,
 } from '../core.js';
 import { fmt, esc, icon, sign, copyText } from '../util.js';
 import { TIPS } from '../data.js';
@@ -19,6 +19,14 @@ function adjustLabel(a) {
   if (v === 0) return 'Equilibrado';
   return v < 0 ? `Underlay ${Math.abs(v)} %` : `Overlay ${v} %`;
 }
+
+// El botón de Betfair del partido de la calculadora lleva el importe en contra que haya
+// en ese momento (la extensión «Contrapeso para Betfair» lo escribe en la hoja de apuestas).
+setBetfairStakeHook((ticket, el) => {
+  if (!el.closest('.ctx') || currentRoute() !== 'calculadora') return null;
+  const { c, res } = backLayInput();
+  return res.valid ? { stake: res.layStake, odds: n(c.lay) } : null;
+});
 
 function backLayInput() {
   const c = state.calc.bl;

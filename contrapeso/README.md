@@ -147,6 +147,16 @@ Ninguna API trae Sportium España, así que el servidor lee su web con Playwrigh
 
 Sportium solo responde a IPs de España. Leer su web va contra sus condiciones de uso y pueden bloquear la IP si se abusa: revísalo antes de vender. Si cambian el diseño, los selectores están juntos en `server/sportium.mjs` (`SEL`).
 
+### Extensión «Contrapeso para Betfair»
+
+El botón de Betfair del oddsmatcher y de la calculadora abre Betfair.es con un «billete» detrás de `#contrapeso=` (partido, selección 1X2, cuota en contra e importe; lo que va detrás de `#` no sale del navegador). La extensión de la carpeta `extension/`:
+
+1. Entra en el mercado (si Contrapeso tiene su número por la API de Betfair) o en la página de la liga y abre el partido por nombre y hora.
+2. Pulsa «en contra» en la selección (local, empate o visitante) y escribe el importe de la calculadora en la hoja de apuestas.
+3. Avisa si la cuota ha cambiado desde el cálculo. **No pulsa «Realizar apuesta»: eso lo hace siempre la persona.**
+
+Instalación (Chrome o Edge): `chrome://extensions` → Modo de desarrollador → Cargar descomprimida → carpeta `extension`. En Ajustes → Extensión de Betfair se ve si está instalada. Ahora reconoce Contrapeso en `localhost`; cuando la web tenga dominio, se añade a `matches` en `extension/manifest.json`. Los selectores de Betfair están juntos en `extension/betfair.js` (`SEL`).
+
 ### DAZN Bet (lectura de su web)
 
 Igual que Sportium: el servidor lee el 1X2 prepartido de las 5 grandes ligas en su sportsbook (`sb-pp-esfe.daznbet.es`), dos jornadas por liga, con enlace directo a cada partido, y lo une al mismo partido de las demás fuentes. Se activa con `DAZNBET=1`, usa el mismo navegador que Sportium (`SPORTIUM_CHANNEL` o `DAZNBET_CHANNEL`) y se prueba con `npm run daznbet`. Selectores e ids de liga en `server/daznbet.mjs`; lo común a las dos casas (navegador, bloqueos, reintentos, fechas) en `server/scraper.mjs`.
