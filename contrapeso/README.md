@@ -88,6 +88,7 @@ Abre `http://localhost:8080`, crea una cuenta con ese correo y tendrás el panel
 | Variable | Para qué |
 |---|---|
 | `ADMIN_EMAILS` | Correos de administración, separados por comas. |
+| `ADMIN_INVITE` | Fase de construcción: código (16 caracteres o más) con el que `<SITE_URL>/?inv=<código>#invitacion` hace administrador a quien lo abra con su cuenta. Bórralo antes de abrir al público. Las invitaciones de un uso y con caducidad se crean en Administración → Usuarios, donde también se da o se quita el permiso a cada cuenta. |
 | `SITE_URL` | Dirección pública, por ejemplo `https://tudominio.es`. |
 | `PORT` | Puerto (por defecto 8080). |
 | `DATA_DIR` | Carpeta de la base de datos (por defecto `data/`). **Haz copias de `data/db.json`.** |
