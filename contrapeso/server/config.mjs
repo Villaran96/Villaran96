@@ -88,6 +88,16 @@ export function loadConfig(env = envWithDotEnv()) {
       channel: env.DAZNBET_CHANNEL || env.SPORTIUM_CHANNEL || '',
       refreshMinutes: Math.max(2, Number(env.DAZNBET_MINUTES || 5)),
     },
+    betfairLinks: {
+      // Número de mercado de cada partido en Betfair.es, de su página pública: el botón de
+      // Betfair abre el partido y no la portada. Por defecto, activo si se lee alguna web.
+      enabled: env.BETFAIR_LINKS != null && String(env.BETFAIR_LINKS).trim() !== ''
+        ? /^(1|true|si|sí|on)$/i.test(String(env.BETFAIR_LINKS).trim())
+        : /^(1|true|si|sí|on)$/i.test(String(env.SPORTIUM || '').trim()) || /^(1|true|si|sí|on)$/i.test(String(env.DAZNBET || '').trim()),
+      leagues: list(env.BETFAIR_LINKS_LEAGUES, ['laliga', 'premier', 'seriea', 'bundesliga', 'ligue1', 'champions', 'europa']),
+      channel: env.BETFAIR_LINKS_CHANNEL || env.SPORTIUM_CHANNEL || env.DAZNBET_CHANNEL || '',
+      refreshMinutes: Math.max(5, Number(env.BETFAIR_LINKS_MINUTES || 20)),
+    },
     betfair: {
       appKey: env.BETFAIR_APP_KEY || '',
       username: env.BETFAIR_USERNAME || '',

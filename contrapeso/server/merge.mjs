@@ -37,6 +37,10 @@ const ALIASES = {
   'cologne': 'koln', 'colonia': 'koln', 'bayern m': 'bayern', 'b leverkusen': 'leverkusen',
   // Nombres de DAZN Bet.
   'stade rennais': 'rennes', 'stade rennes': 'rennes', 'rennais': 'rennes',
+  // Nombres en español de Betfair.es (y de otras casas españolas).
+  'friburgo': 'freiburg', 'maguncia': 'mainz', 'mainz 05': 'mainz', 'wolfsburgo': 'wolfsburg', 'hamburgo': 'hamburger',
+  'hamburger sv': 'hamburger', 'hamburg': 'hamburger', 'stuttgart': 'stuttgart', 'augsburgo': 'augsburg',
+  'sporting de lisboa': 'sporting cp', 'brujas': 'brugge',
   'la lakers': 'los angeles lakers', 'la clippers': 'los angeles clippers', 'ny knicks': 'new york knicks',
   'okc thunder': 'oklahoma city thunder', 'gs warriors': 'golden state warriors',
 };
@@ -142,6 +146,27 @@ export function mergeBookmakers(base, extra, opts = {}) {
 }
 
 const ORDER = ['home', 'draw', 'away', 'over', 'under', 'yes', 'no'];
+
+/**
+ * Añade a cada partido su mercado de Betfair.es (server/betfairlinks.mjs) como
+ * `bfes: { marketId, eventId, url }`, emparejando por hora y equipos como el resto.
+ */
+export function attachBetfairLinks(events, links, { windowMinutes = 20, threshold = 0.62 } = {}) {
+  if (!links?.length) return { events, matched: 0 };
+  const used = new Set();
+  let matched = 0;
+  const index = indexByTime(links, windowMinutes);
+  const out = events.map((ev) => {
+    if (ev.sport && ev.sport !== 'soccer') return ev;
+    const best = bestMatch(ev, index, used, { windowMinutes, threshold });
+    if (!best) return ev;
+    used.add(best.xe.id);
+    matched += 1;
+    const { marketId, eventId, url } = best.xe;
+    return { ...ev, bfes: { marketId, eventId, url } };
+  });
+  return { events: out, matched };
+}
 
 /**
  * Une a cada evento de las casas su evento del exchange: mismo inicio (con margen)

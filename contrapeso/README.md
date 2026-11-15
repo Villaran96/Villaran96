@@ -161,6 +161,10 @@ Instalación (Chrome o Edge): `chrome://extensions` → Modo de desarrollador �
 
 Igual que Sportium: el servidor lee el 1X2 prepartido de las 5 grandes ligas en su sportsbook (`sb-pp-esfe.daznbet.es`), dos jornadas por liga, con enlace directo a cada partido, y lo une al mismo partido de las demás fuentes. Se activa con `DAZNBET=1`, usa el mismo navegador que Sportium (`SPORTIUM_CHANNEL` o `DAZNBET_CHANNEL`) y se prueba con `npm run daznbet`. Selectores e ids de liga en `server/daznbet.mjs`; lo común a las dos casas (navegador, bloqueos, reintentos, fechas) en `server/scraper.mjs`.
 
+### Enlaces directos a Betfair.es
+
+Para que el botón de Betfair abra el partido exacto (la página con Local / Empate / Visitante y sus cuotas en contra) y no la portada, el servidor lee de la página pública de cada liga de Betfair.es el número del mercado «Cuotas del partido» de cada partido (`https://www.betfair.es/exchange/plus/football/market/<número>`). No lee cuotas ni usa APIs internas. Cubre La Liga, Premier, Serie A, Bundesliga, Ligue 1, Champions y Europa League, se repite cada `BETFAIR_LINKS_MINUTES` (20) y se prueba con `npm run betfairlinks`. Está activo si lo está Sportium o DAZN Bet (`BETFAIR_LINKS=0` lo apaga). Funciona sin la extensión y en el móvil; sin extensión, Contrapeso copia el importe para pegarlo en la hoja de apuestas. Con la extensión, además, marca la selección en contra y escribe el importe. Selectores en `server/betfairlinks.mjs`.
+
 Si el servidor está detrás de un proxy, Node necesita `NODE_USE_ENV_PROXY=1` (Node 22.21 o superior) para salir a internet con `fetch`.
 
 ### Ver partidos reales

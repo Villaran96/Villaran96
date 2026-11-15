@@ -3,7 +3,8 @@
 
 import { fetchTheOddsApi, findMatches, oddsApiCost } from '../js/odds.js';
 import { createBetfairClient } from './betfair.mjs';
-import { mergeExchange, mergeBookmakers } from './merge.mjs';
+import { mergeExchange, mergeBookmakers, attachBetfairLinks } from './merge.mjs';
+import { createBetfairLinks } from './betfairlinks.mjs';
 import { createOddsApiIo } from './oddsapiio.mjs';
 import { createSportium } from './sportium.mjs';
 import { createDaznBet } from './daznbet.mjs';
@@ -32,7 +33,11 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
     cfg.sportium?.enabled && { name: 'Sportium', src: createSportium({ ...cfg.sportium, log }), every: cfg.sportium.refreshMinutes * 60000 },
     cfg.daznbet?.enabled && { name: 'DAZN Bet', src: createDaznBet({ ...cfg.daznbet, log }), every: cfg.daznbet.refreshMinutes * 60000 },
   ].filter(Boolean).map((w) => ({ ...w, events: [], at: 0 }));
-  const spEvery = Math.min(Infinity, ...web.map((w) => w.every));
+  // Número de mercado de cada partido en Betfair.es (para que el botón abra el partido).
+  const links = cfg.betfairLinks?.enabled
+    ? { src: createBetfairLinks({ ...cfg.betfairLinks, log }), every: cfg.betfairLinks.refreshMinutes * 60000, items: [], at: 0 }
+    : null;
+  const spEvery = Math.min(Infinity, ...web.map((w) => w.every), ...(links ? [links.every] : []));
 
   const configured = () => !!(cfg.odds.key || bf || io || web.length);
 
@@ -105,6 +110,25 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
           sources.push(`Betfair.es (${exchange.length} partidos, ${merged.matched} emparejados)`);
         } catch (e) {
           errors.push(`Betfair: ${e.message}`);
+        }
+      }
+      if (links && events.length) {
+        const t = clock();
+        if (!links.at || t - links.at >= links.every) {
+          try {
+            const r = await links.src.fetchEvents();
+            errors.push(...r.errors);
+            if (r.events.length || !r.errors.length) links.items = r.events;
+          } catch (e) {
+            errors.push(`Betfair.es (enlaces): ${e.message}`);
+          }
+          links.at = t;
+        }
+        const upcoming = links.items.filter((x) => Date.parse(x.start) > clock());
+        if (upcoming.length) {
+          const a = attachBetfairLinks(events, upcoming);
+          events = a.events;
+          sources.push(`enlaces de Betfair.es (${a.matched} de ${upcoming.length} partidos)`);
         }
       }
       const problem = theOdds.problem;
