@@ -203,6 +203,19 @@ export function dedupeById(events) {
 
 export const errorMessage = (err) => (err instanceof Error ? err.message : String(err)).split('\n')[0];
 
+/**
+ * Añade a un evento de h2hEvent el mercado más/menos goles (tot:<línea>) de la misma casa.
+ * totals: { line, over, under, link } o null (entonces no cambia nada).
+ */
+export function withTotals(ev, totals) {
+  if (!totals || !(totals.line > 0) || !(totals.over > 1) || !(totals.under > 1)) return ev;
+  const mk = `tot:${totals.line}`;
+  const link = totals.link || ev.books[0].link;
+  ev.markets[mk] = ['over', 'under'];
+  ev.books[0].m[mk] = { over: { back: totals.over, link }, under: { back: totals.under, link } };
+  return ev;
+}
+
 /** Evento del modelo interno con un solo libro 1X2 de una casa. */
 export function h2hEvent({ id, sportKey, bookKey, bookTitle, league, home, away, start, prices: [p1, px, p2], link, updated }) {
   return {

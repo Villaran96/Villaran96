@@ -139,7 +139,7 @@ Lo que The Odds API **no** puede dar para tus 5 casas: Bet365, DAZN Bet, Sportiu
 
 ### Sportium (lectura de su web)
 
-Ninguna API trae Sportium España, así que el servidor lee su web con Playwright: el 1X2 prepartido de La Liga, Premier, Serie A, Bundesliga y Ligue 1, con enlace directo a cada partido. Tarda unos 10 s y se repite cada `SPORTIUM_MINUTES` (5 por defecto). Sus cuotas se unen al mismo partido de las otras fuentes (y a Betfair.es), aunque Sportium abrevie los nombres («At. Madrid», «R. Sociedad»).
+Ninguna API trae Sportium España, así que el servidor lee su web con Playwright: el 1X2 y el más/menos goles (la línea que ofrezcan: 2,5, 3,5…) prepartido de La Liga, Premier, Serie A, Bundesliga y Ligue 1, con enlace directo a cada partido. Tarda unos 10 s y se repite cada `SPORTIUM_MINUTES` (5 por defecto). Sus cuotas se unen al mismo partido de las otras fuentes (y a Betfair.es), aunque Sportium abrevie los nombres («At. Madrid», «R. Sociedad»).
 
 1. `npm install` (Playwright es una dependencia opcional) y `npx playwright install chromium`, o `SPORTIUM_CHANNEL=chrome` para usar el Chrome instalado.
 2. `SPORTIUM=1` en el `.env`.
@@ -159,7 +159,7 @@ Instalación (Chrome o Edge): `chrome://extensions` → Modo de desarrollador �
 
 ### DAZN Bet (lectura de su web)
 
-Igual que Sportium: el servidor lee el 1X2 prepartido de las 5 grandes ligas en su sportsbook (`sb-pp-esfe.daznbet.es`), dos jornadas por liga, con enlace directo a cada partido, y lo une al mismo partido de las demás fuentes. Se activa con `DAZNBET=1`, usa el mismo navegador que Sportium (`SPORTIUM_CHANNEL` o `DAZNBET_CHANNEL`) y se prueba con `npm run daznbet`. Selectores e ids de liga en `server/daznbet.mjs`; lo común a las dos casas (navegador, bloqueos, reintentos, fechas) en `server/scraper.mjs`.
+Igual que Sportium: el servidor lee el 1X2 y, eligiendo «Goles Totales» en su desplegable de mercados, el más/menos goles prepartido de las 5 grandes ligas en su sportsbook (`sb-pp-esfe.daznbet.es`), dos jornadas por liga, con enlace directo a cada partido, y lo une al mismo partido de las demás fuentes. Se activa con `DAZNBET=1`, usa el mismo navegador que Sportium (`SPORTIUM_CHANNEL` o `DAZNBET_CHANNEL`) y se prueba con `npm run daznbet`. Selectores e ids de liga en `server/daznbet.mjs`; lo común a las dos casas (navegador, bloqueos, reintentos, fechas) en `server/scraper.mjs`.
 
 ### Betfair.es: cuotas en contra y enlaces directos (lectura de su web)
 

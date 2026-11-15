@@ -49,6 +49,22 @@ test('sportium: filas leídas al modelo interno con enlace directo', () => {
   assert.deepEqual([book.m.h2h.home.back, book.m.h2h.draw.back, book.m.h2h.away.back], [1.45, 4.2, 7]);
 });
 
+test('sportium: goles totales (más/menos) con el orden de la cabecera', () => {
+  const NOW2 = new Date('2026-11-15T10:00:00Z');
+  const base = { date: '21 nov, 16:15', teams: ['Rayo V.', 'Valencia'], prices: ['1.98', '3.40', '3.75'], href: '/apuestas/sports/soccer/events/7' };
+  const [ev] = toEvents([{ ...base, totals: { order: ['over', 'under'], lines: ['2.5', '2.5'], prices: ['2.00', '1.75'] } }], 'laliga', NOW2);
+  assert.deepEqual(ev.markets['tot:2.5'], ['over', 'under']);
+  assert.equal(ev.books[0].m['tot:2.5'].over.back, 2);
+  assert.equal(ev.books[0].m['tot:2.5'].under.back, 1.75);
+  assert.equal(ev.books[0].m['tot:2.5'].over.link, 'https://www.sportium.es/apuestas/sports/soccer/events/7');
+  const [rev] = toEvents([{ ...base, totals: { order: ['under', 'over'], lines: ['2.5', '2.5'], prices: ['2.00', '1.75'] } }], 'laliga', NOW2);
+  assert.equal(rev.books[0].m['tot:2.5'].under.back, 2, 'si la cabecera pone Menos primero, se respeta');
+  for (const totals of [null, { order: ['over', 'under'], lines: ['2.5', '3.5'], prices: ['2', '1.8'] }, { order: ['over', 'under'], lines: ['2', '2'], prices: ['2', '1.8'] }, { order: ['over', 'under'], lines: ['2.5', '2.5'], prices: ['2', ''] }]) {
+    const [x] = toEvents([{ ...base, totals }], 'laliga', NOW2);
+    assert.deepEqual(Object.keys(x.books[0].m), ['h2h'], `sin más/menos válido: ${JSON.stringify(totals)}`);
+  }
+});
+
 test('sportium: se une al mismo partido de otra fuente aunque abrevie los nombres', () => {
   const base = [{
     id: 'x1', sport: 'soccer', league: 'La Liga', home: 'Getafe', away: 'Atlético Madrid', start: '2026-11-22T20:00:00Z',

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDaznDate, toEvents, createDaznBet } from '../server/daznbet.mjs';
+import { parseDaznDate, toEvents, createDaznBet, parseDaznTotals } from '../server/daznbet.mjs';
 import { mergeBookmakers } from '../server/merge.mjs';
 import { toEvents as sportiumEvents } from '../server/sportium.mjs';
 import { loadConfig } from '../server/config.mjs';
@@ -34,6 +34,19 @@ test('daznbet: filas al modelo interno, solo 1X2 y sin suspendidos', () => {
   assert.equal(book.key, 'daznbet');
   assert.equal(book.link, 'https://sb-pp-esfe.daznbet.es/futbol/evento/athletic-bilbao-v-espanyol-bg-5965200');
   assert.deepEqual([book.m.h2h.home.back, book.m.h2h.draw.back, book.m.h2h.away.back], [1.48, 4.1, 6.25]);
+});
+
+test('daznbet: goles totales (…-O más de, …-U menos de) con su línea', () => {
+  const totals = { over: { line: '2.5', price: '1.97' }, under: { line: '2.5', price: '1.75' } };
+  assert.deepEqual(parseDaznTotals(totals, 'L'), { line: 2.5, over: 1.97, under: 1.75, link: 'L' });
+  assert.equal(parseDaznTotals({ ...totals, under: { line: '3.5', price: '1.75' } }), null, 'líneas distintas');
+  assert.equal(parseDaznTotals({ over: { line: '2', price: '1.9' }, under: { line: '2', price: '1.9' } }), null, 'línea entera (puede haber devolución)');
+  assert.equal(parseDaznTotals({ ...totals, over: { line: '2.5', price: '' } }), null, 'suspendido');
+  const day = 'viernes, noviembre 20, 20261X2';
+  const [ev] = toEvents([{ day, time: '21:00', teams: ['Rayo Vallecano', 'Valencia'], prices: ['1.97', '3.35', '3.65'], totals, href: '/futbol/evento/rayo-v-valencia-bg-1' }], 'laliga', NOW);
+  assert.deepEqual(ev.markets['tot:2.5'], ['over', 'under']);
+  assert.equal(ev.books[0].m['tot:2.5'].over.back, 1.97);
+  assert.equal(ev.books[0].m['tot:2.5'].under.link, 'https://sb-pp-esfe.daznbet.es/futbol/evento/rayo-v-valencia-bg-1');
 });
 
 test('daznbet: se une al mismo partido de Sportium aunque cada casa escriba los nombres a su manera', () => {

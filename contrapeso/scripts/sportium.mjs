@@ -12,7 +12,8 @@ console.log(`Sportium: ${events.length} partidos en ${secs} s (${cfg.sportium.le
 for (const e of events.slice(0, 15)) {
   const o = e.books[0].m.h2h;
   const when = new Date(e.start).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'short' });
-  console.log(`  ${when}  ${e.league.padEnd(14)} ${e.home} - ${e.away}  ${o.home.back} / ${o.draw.back} / ${o.away.back}`);
+  const tot = Object.keys(e.books[0].m).find((k) => k.startsWith('tot:'));
+  console.log(`  ${when}  ${e.league.padEnd(14)} ${e.home} - ${e.away}  ${o.home.back} / ${o.draw.back} / ${o.away.back}${tot ? `  · ${tot} más ${e.books[0].m[tot].over.back} / menos ${e.books[0].m[tot].under.back}` : ''}`);
 }
 if (events.length > 15) console.log(`  … y ${events.length - 15} más`);
 process.exitCode = events.length || !errors.length ? 0 : 1;

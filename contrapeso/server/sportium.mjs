@@ -11,7 +11,7 @@
 
 import {
   createBrowserSource, newStealthContext, installBlocking, loadLazyRows, cleanName, parseOdd, plain,
-  madridDateParts, addDays, inferYear, madridWallTimeToUtc, h2hEvent,
+  madridDateParts, addDays, inferYear, madridWallTimeToUtc, h2hEvent, withTotals,
 } from './scraper.mjs';
 
 export { cleanName, parseOdd };
@@ -37,6 +37,10 @@ const SEL = {
   team: '.ta-participantName',
   market1x2: '.ta-Market.ta-MarketType-MRES',
   price: '.ta-price_text',
+  // «Goles Totales»: dos botones (Más de / Menos de) con la línea en cada uno.
+  totals: '.ta-Market.ta-MarketType-HCTG',
+  line: '.ta-infoTextHandicap',
+  totalsHeader: '.ta-ColumnItem.ta-HeaderType-Over, .ta-ColumnItem.ta-HeaderType-Under',
 };
 const READY_SELECTOR = `${SEL.row} ${SEL.market1x2} ${SEL.price}`;
 
@@ -71,16 +75,21 @@ async function scrapeLeague(browser, league, timeoutMs) {
 /** Se ejecuta dentro de la página: filas prepartido con fecha, equipos, cuotas 1X2 y enlace. */
 function extractRows(sel) {
   const text = (el) => ((el && el.textContent) || '').trim();
+  // Orden de «Más de» / «Menos de» según la cabecera de columnas (si no está, Más primero).
+  const order = Array.from(document.querySelectorAll(sel.totalsHeader), (h) => (/HeaderType-Under/.test(h.className) ? 'under' : 'over'));
+  const totalsOrder = order.length >= 2 && order[0] !== order[1] ? order.slice(0, 2) : ['over', 'under'];
   const rows = [];
   document.querySelectorAll(sel.row).forEach((row) => {
     const href = row.querySelector(sel.link)?.getAttribute('href') || '';
     if (row.querySelector(sel.liveTimer) || href.includes('/inplay/')) return; // en vivo: fuera
     const market = row.querySelector(sel.market1x2);
     if (!market) return;
+    const tm = row.querySelector(sel.totals);
     rows.push({
       date: text(row.querySelector(sel.date)),
       teams: Array.from(row.querySelectorAll(sel.team), text),
       prices: Array.from(market.querySelectorAll(sel.price), text),
+      totals: tm ? { order: totalsOrder, lines: Array.from(tm.querySelectorAll(sel.line), text), prices: Array.from(tm.querySelectorAll(sel.price), text) } : null,
       href,
     });
   });
@@ -101,13 +110,25 @@ export function toEvents(rows, league, now = new Date()) {
     if (!start) continue;
     const eventId = String(r.href || '').match(/\/events\/(\d+)/)?.[1] || null;
     const link = eventId ? `${BASE_URL}/apuestas/sports/soccer/events/${eventId}` : `${BASE_URL}/apuestas/sports/soccer/competitions/${SPORTIUM_LEAGUES[league]?.id ?? ''}/matches`;
-    out.push(h2hEvent({
+    out.push(withTotals(h2hEvent({
       id: `sportium-${eventId || `${home}-${away}-${start}`.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
       sportKey: 'sportium', bookKey: 'sportium', bookTitle: 'Sportium',
       league: SPORTIUM_LEAGUES[league]?.name || league, home, away, start, prices, link, updated,
-    }));
+    }), parseTotals(r.totals, link)));
   }
   return out;
+}
+
+/** «Goles Totales» de una fila → { line, over, under, link } o null (suspendido o raro). */
+export function parseTotals(t, link) {
+  if (!t || t.prices?.length !== 2 || t.lines?.length !== 2) return null;
+  const lines = t.lines.map((x) => Number(String(x).replace(',', '.')));
+  if (lines[0] !== lines[1] || !(lines[0] > 0) || lines[0] % 1 !== 0.5) return null; // solo líneas x,5
+  const [a, b] = t.prices.map(parseOdd);
+  if (!a || !b) return null;
+  const order = t.order?.length === 2 ? t.order : ['over', 'under'];
+  const byKey = { [order[0]]: a, [order[1]]: b };
+  return { line: lines[0], over: byKey.over, under: byKey.under, link };
 }
 
 const MONTHS = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, sept: 9, set: 9, oct: 10, nov: 11, dic: 12 };
