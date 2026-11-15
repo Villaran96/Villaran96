@@ -115,29 +115,39 @@ export function betfairCompetitionId(league) {
   return null;
 }
 
+/** Selecciones válidas de cada mercado (claves de js/odds.js: h2h, tot:<línea>, btts). */
+const TICKET_SELECTIONS = (mk) => (mk === 'h2h' ? ['home', 'draw', 'away']
+  : /^tot:\d+(\.\d+)?$/.test(mk || '') ? ['over', 'under']
+    : mk === 'btts' ? ['yes', 'no'] : []);
+
 /**
- * Billete de una fila del oddsmatcher (solo 1X2: local, empate o visitante).
- * stake y odds son el importe y la cuota en contra de la calculadora, si se conocen.
+ * Billete de una fila del oddsmatcher: 1X2 (local, empate, visitante), más/menos goles
+ * (tot:2.5…) o ambos marcan (sí/no). stake y odds son el importe y la cuota en contra de
+ * la calculadora, si se conocen. marketId: el mercado de Betfair.es de esa apuesta;
+ * eventUrl: la página del partido (si no se conoce el mercado).
  */
-export function betfairTicket(row, { stake, odds, marketId } = {}) {
-  if (!row?.event || row.mk !== 'h2h' || !['home', 'draw', 'away'].includes(row.ok)) return null;
+export function betfairTicket(row, { stake, odds, marketId, eventUrl } = {}) {
+  if (!row?.event || !TICKET_SELECTIONS(row.mk).includes(row.ok)) return null;
   return {
     v: 1,
     home: row.event.home,
     away: row.event.away,
     start: row.event.start || row.start || null,
     league: row.event.league || '',
+    mk: row.mk,
     sel: row.ok,
     side: 'lay',
     odds: Number(odds ?? row.lay) || null,
     stake: Number(stake) > 0 ? Math.round(Number(stake) * 100) / 100 : null,
     marketId: marketId || null,
+    eventUrl: eventUrl || null,
   };
 }
 
-/** Dónde entra el billete en Betfair.es: el mercado si se conoce, si no la liga o el fútbol. */
+/** Dónde entra el billete en Betfair.es: el mercado, si no el partido, si no la liga o el fútbol. */
 export function betfairEntryUrl(ticket) {
   if (ticket?.marketId && /^1\.\d+$/.test(ticket.marketId)) return `${BETFAIR_ES}/football/market/${ticket.marketId}`;
+  if (ticket?.eventUrl && ticket.eventUrl.startsWith(`${BETFAIR_ES}/`)) return ticket.eventUrl;
   const comp = betfairCompetitionId(ticket?.league);
   return comp ? `${BETFAIR_ES}/es/f%C3%BAtbol/x-apuestas-${comp}` : `${BETFAIR_ES}/es/f%C3%BAtbol-apuestas-1`;
 }

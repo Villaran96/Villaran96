@@ -50,11 +50,19 @@ test('betfair: billete de una fila 1X2 con importe y cuota de la calculadora', (
   const row = { mk: 'h2h', ok: 'draw', lay: 4.2, event: { home: 'Rayo Vallecano', away: 'Valencia', start: '2026-11-21T15:15:00Z', league: 'La Liga - Spain' } };
   const t = betfairTicket(row, { stake: 12.345 });
   assert.deepEqual(t, {
-    v: 1, home: 'Rayo Vallecano', away: 'Valencia', start: '2026-11-21T15:15:00Z', league: 'La Liga - Spain', sel: 'draw', side: 'lay', odds: 4.2, stake: 12.35, marketId: null,
+    v: 1, home: 'Rayo Vallecano', away: 'Valencia', start: '2026-11-21T15:15:00Z', league: 'La Liga - Spain', mk: 'h2h', sel: 'draw', side: 'lay', odds: 4.2, stake: 12.35, marketId: null, eventUrl: null,
   });
   assert.equal(betfairTicket(row, { odds: 4.1 }).odds, 4.1, 'la cuota escrita en la calculadora manda');
-  assert.equal(betfairTicket({ ...row, mk: 'totals' }), null, 'solo 1X2');
-  assert.equal(betfairTicket({ ...row, ok: 'over' }), null);
+  assert.equal(betfairTicket({ ...row, mk: 'tot:2.5', ok: 'over' }).sel, 'over', 'también más/menos');
+  assert.equal(betfairTicket({ ...row, mk: 'btts', ok: 'no' }).mk, 'btts', 'y ambos marcan');
+  assert.equal(betfairTicket({ ...row, mk: 'totals' }), null, 'mercado desconocido');
+  assert.equal(betfairTicket({ ...row, ok: 'over' }), null, 'selección que no es de ese mercado');
+});
+
+test('betfair: sin número de mercado, entra en la página del partido', () => {
+  const eventUrl = 'https://www.betfair.es/exchange/plus/es/f%C3%BAtbol/espa%C3%B1a-la-liga/rayo-vallecano-valencia-apuestas-36293039';
+  assert.equal(betfairEntryUrl({ eventUrl, league: 'La Liga' }), eventUrl);
+  assert.equal(betfairEntryUrl({ eventUrl: 'https://malo.example/x', league: 'La Liga' }), 'https://www.betfair.es/exchange/plus/es/f%C3%BAtbol/x-apuestas-117', 'solo Betfair.es');
 });
 
 test('betfair: entra en el mercado si se conoce; si no, en la liga o en el fútbol', () => {

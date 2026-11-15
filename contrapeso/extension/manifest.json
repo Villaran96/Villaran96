@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Contrapeso para Betfair",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Abre en Betfair.es el partido del oddsmatcher de Contrapeso, marca la selección en contra y escribe el importe de la calculadora. La apuesta la confirmas tú.",
   "icons": { "128": "icon-128.png" },
   "content_scripts": [

@@ -19,7 +19,7 @@ test('betfairlinks: fecha de Betfair.es (hora de Madrid) a ISO UTC', () => {
 
 test('betfairlinks: filas a enlaces, sin partidos en juego ni mercados raros', () => {
   const rows = [
-    { marketId: '1.265235089', eventId: '36293039', teams: ['Rayo Vallecano', 'Valencia'], date: 'nov. 21 16:15', live: false },
+    { marketId: '1.265235089', eventId: '36293039', href: 'es/fútbol/españa-la-liga/rayo-vallecano-valencia-apuestas-36293039', teams: ['Rayo Vallecano', 'Valencia'], date: 'nov. 21 16:15', live: false, markets: { 'tot:2.5': '1.265235092', btts: 'basura' } },
     { marketId: '1.265202154', eventId: '36289341', teams: ['Athletic de Bilbao', 'Espanyol'], date: 'nov. 20 21:00', live: true },
     { marketId: 'abc', eventId: '1', teams: ['A', 'B'], date: 'nov. 21 16:15', live: false },
     { marketId: '1.2', eventId: '1', teams: ['Solo uno'], date: 'nov. 21 16:15', live: false },
@@ -29,6 +29,8 @@ test('betfairlinks: filas a enlaces, sin partidos en juego ni mercados raros', (
   assert.deepEqual(links[0], {
     id: 'bfes-1.265235089', league: 'La Liga', home: 'Rayo Vallecano', away: 'Valencia', start: '2026-11-21T15:15:00.000Z',
     marketId: '1.265235089', eventId: '36293039', url: 'https://www.betfair.es/exchange/plus/football/market/1.265235089',
+    eventUrl: 'https://www.betfair.es/exchange/plus/es/f%C3%BAtbol/espa%C3%B1a-la-liga/rayo-vallecano-valencia-apuestas-36293039',
+    markets: { h2h: '1.265235089', 'tot:2.5': '1.265235092' },
   });
   assert.equal(betfairMarketUrl('1.5'), 'https://www.betfair.es/exchange/plus/football/market/1.5');
 });
@@ -48,7 +50,7 @@ test('betfairlinks: cada partido recibe su mercado aunque los nombres cambien', 
   ];
   const { events: out, matched } = attachBetfairLinks(events, links);
   assert.equal(matched, 2);
-  assert.deepEqual(out[0].bfes, { marketId: '1.1', eventId: '11', url: 'u1' });
+  assert.deepEqual(out[0].bfes, { marketId: '1.1', eventId: '11', url: 'u1', eventUrl: null, markets: { h2h: '1.1' } });
   assert.equal(out[1].bfes.marketId, '1.2');
   assert.equal(out[2].bfes, undefined);
   assert.equal(out[3].bfes, undefined);
@@ -64,6 +66,8 @@ test('betfairlinks: el billete con el mercado entra directo en el partido de Bet
   assert.equal(betfairEntryUrl(t), 'https://www.betfair.es/exchange/plus/football/market/1.265235089');
   assert.equal(t.sel, 'draw');
   assert.equal(t.stake, 12.35);
+  const over = betfairTicket({ ...row, mk: 'tot:2.5', ok: 'over' }, { marketId: '1.265235092' });
+  assert.equal(betfairEntryUrl(over), 'https://www.betfair.es/exchange/plus/football/market/1.265235092', 'más/menos 2,5: su propio mercado');
 });
 
 test('betfairlinks: activo por defecto si se lee alguna web; BETFAIR_LINKS manda', () => {

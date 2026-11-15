@@ -496,11 +496,13 @@ export function setBetfairStakeHook(fn) { betfairStakeHook = fn; }
  */
 function betfairTicketLink(row, opts, tpl) {
   // El mercado sale de la API de Betfair.es o, si no, de su página pública (server/betfairlinks.mjs).
-  const marketId = (row.exKey === 'betfair_es' && row.layMarketId) || row.event?.bfes?.marketId || null;
-  const ticket = betfairTicket(row, { ...opts, marketId });
+  // Cada tipo de apuesta tiene su mercado (1X2, más/menos 2,5…); si no se conoce, la página del partido.
+  const bfes = row.event?.bfes;
+  const marketId = (row.exKey === 'betfair_es' && row.layMarketId) || bfes?.markets?.[row.mk] || (row.mk === 'h2h' && bfes?.marketId) || null;
+  const ticket = betfairTicket(row, { ...opts, marketId, eventUrl: bfes?.eventUrl });
   if (!ticket) return null;
   const base = (marketId && tpl && fillBetfair(tpl, { marketId, eventId: row.layEventId, sport: row.event?.sport })) || betfairEntryUrl(ticket);
-  const sure = !!ticket.marketId || hasBetfairHelper();
+  const sure = !!ticket.marketId || !!ticket.eventUrl || hasBetfairHelper();
   return { href: `${base}#contrapeso=${encodeTicket(ticket)}`, base, exact: sure, kind: sure ? 'event' : 'home', ticket };
 }
 
@@ -541,6 +543,15 @@ export function extLink(link, label, copy, cls = '') {
   return `<a class="btn btn-sm btn-ext link-${kind} ${cls}" ${extAttrs(link, label, copy)}>${esc(label)}${tag}${icon(kind === 'search' ? 'search' : 'external', 13)}</a>`;
 }
 
+// Cómo llama Betfair.es a cada mercado y selección (para el aviso sin extensión).
+const lineOf = (mk) => String(mk || '').replace(/^tot:/, '').replace('.', ',');
+const betfairMarketName = (mk) => (mk === 'h2h' ? 'Cuotas del partido' : mk === 'btts' ? 'Marcan ambos equipos' : `Más/menos ${lineOf(mk)} goles`);
+function betfairPickName(t) {
+  if (t.mk === 'btts') return t.sel === 'yes' ? 'Sí' : 'No';
+  if (/^tot:/.test(t.mk || '')) return `${t.sel === 'over' ? 'Más' : 'Menos'} ${lineOf(t.mk)} Goles`;
+  return t.sel === 'draw' ? 'Empate' : t.sel === 'home' ? t.home : t.away;
+}
+
 export async function onExtLink(el) {
   // Enlace a Betfair con billete: se rehace ahora (antes de que el navegador lo abra) con el
   // importe y la cuota que tenga la calculadora en este momento.
@@ -553,11 +564,11 @@ export async function onExtLink(el) {
       el.href = `${el.dataset.base}#contrapeso=${encodeTicket(t)}`;
     }
     if (!hasBetfairHelper()) {
-      if (t?.marketId) {
-        // Ya abre el partido: se copia el importe para pegarlo en la hoja de apuestas.
-        const pick = t.sel === 'draw' ? 'Empate' : t.sel === 'home' ? t.home : t.away;
+      if (t?.marketId || t?.eventUrl) {
+        // Ya abre el mercado (o el partido): se copia el importe para pegarlo en la hoja de apuestas.
         const ok = t.stake ? await copyQuiet(t.stake.toFixed(2)) : false;
-        toast(`Abrimos ${t.home} – ${t.away} en Betfair.es. Pulsa la cuota rosa «En contra» de «${pick}»${t.stake ? ` y escribe ${fmt.eur(t.stake)}${ok ? ' (ya está copiado: pégalo)' : ''}` : ''}.`);
+        const where = t.marketId ? '' : ` Busca el mercado «${betfairMarketName(t.mk)}».`;
+        toast(`Abrimos ${t.home} – ${t.away} en Betfair.es.${where} Pulsa la cuota rosa «En contra» de «${betfairPickName(t)}»${t.stake ? ` y escribe ${fmt.eur(t.stake)}${ok ? ' (ya está copiado: pégalo)' : ''}` : ''}.`);
         return;
       }
       const ok = await copyQuiet(el.dataset.copy);

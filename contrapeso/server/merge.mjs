@@ -162,8 +162,8 @@ export function attachBetfairLinks(events, links, { windowMinutes = 20, threshol
     if (!best) return ev;
     used.add(best.xe.id);
     matched += 1;
-    const { marketId, eventId, url } = best.xe;
-    return { ...ev, bfes: { marketId, eventId, url } };
+    const { marketId, eventId, url, eventUrl, markets } = best.xe;
+    return { ...ev, bfes: { marketId, eventId, url, eventUrl: eventUrl || null, markets: markets || { h2h: marketId } } };
   });
   return { events: out, matched };
 }

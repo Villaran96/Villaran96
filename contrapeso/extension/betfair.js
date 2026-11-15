@@ -17,6 +17,18 @@
     eventLink: 'a[href*="-apuestas-"]',
   };
   const DRAW = /^(empate|the draw|draw|x)$/i;
+  const OVER = /^(más|mas|over)\b/i;
+  const UNDER = /^(menos|under)\b/i;
+  const YES = /^(sí|si|yes)$/i;
+  const NO = /^no$/i;
+  const lineOf = (mk) => String(mk || '').replace(/^tot:/, '');
+  /** Nombre de la selección tal como lo enseña Betfair.es. */
+  function pickLabel(t) {
+    const mk = t.mk || 'h2h';
+    if (mk === 'btts') return t.sel === 'yes' ? 'Sí' : 'No';
+    if (mk.startsWith('tot:')) return `${t.sel === 'over' ? 'Más' : 'Menos'} ${lineOf(mk).replace('.', ',')} Goles`;
+    return t.sel === 'draw' ? 'Empate' : t.sel === 'home' ? t.home : t.away;
+  }
 
   /* ---------- billete ---------- */
 
@@ -92,6 +104,12 @@
 
   function pickRow(rows, t) {
     const named = rows.map((r) => ({ r, name: r.querySelector(SEL.runnerName)?.textContent.trim() || '' }));
+    const mk = t.mk || 'h2h';
+    if (mk === 'btts') return named.find((x) => (t.sel === 'yes' ? YES : NO).test(x.name));
+    if (mk.startsWith('tot:')) {
+      const line = lineOf(mk);
+      return named.find((x) => (t.sel === 'over' ? OVER : UNDER).test(x.name) && x.name.replace(',', '.').includes(line));
+    }
     if (t.sel === 'draw') return named.find((x) => DRAW.test(x.name));
     const team = t.sel === 'home' ? t.home : t.away;
     const best = named.filter((x) => !DRAW.test(x.name)).map((x) => ({ ...x, s: teamIn(team, tokens(x.name)) })).sort((a, b) => b.s - a.s)[0];
@@ -103,7 +121,12 @@
   function onMarket(t, rows) {
     const names = rows.map((r) => r.querySelector(SEL.runnerName)?.textContent.trim() || '');
     const words = tokens(names.join(' '));
-    const isMatch = teamIn(t.home, words) >= 0.5 && teamIn(t.away, words) >= 0.5 && names.some((x) => DRAW.test(x));
+    const mk = t.mk || 'h2h';
+    // En la página del mercado del billete no hay duda; si no, se comprueba que sea el partido.
+    const sameMarket = !!t.marketId && location.pathname.includes(t.marketId);
+    const isMatch = mk === 'h2h'
+      ? sameMarket || (teamIn(t.home, words) >= 0.5 && teamIn(t.away, words) >= 0.5 && names.some((x) => DRAW.test(x)))
+      : sameMarket;
     if (!isMatch) return false; // otro partido u otro mercado: no se toca nada
     const pick = pickRow(rows, t);
     if (!pick) return false;
@@ -175,7 +198,9 @@
     if (onList(t)) { clearInterval(timer); return; }
     if (ticks === 30 && !warned) { // unos 15 s sin encontrarlo
       warned = true;
-      notice(`No encuentro <b>${esc(t.home)} – ${esc(t.away)}</b> en esta página. Ábrelo tú y, al entrar, marcaré ${t.sel === 'draw' ? '«Empate»' : `«${esc(t.sel === 'home' ? t.home : t.away)}»`} en contra${t.stake ? ` con ${eur(t.stake)}` : ''}.`, 'warn');
+      notice((t.mk || 'h2h') === 'h2h' || t.marketId
+        ? `No encuentro <b>${esc(t.home)} – ${esc(t.away)}</b> en esta página. Ábrelo tú y, al entrar, marcaré «${esc(pickLabel(t))}» en contra${t.stake ? ` con ${eur(t.stake)}` : ''}.`
+        : `Abre el mercado de <b>«${esc(pickLabel(t))}»</b> y pulsa su cuota rosa «En contra»${t.stake ? `; el importe es <b>${eur(t.stake)}</b>` : ''}.`, 'warn');
     }
   }, 500);
 })();

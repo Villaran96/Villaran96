@@ -33,9 +33,21 @@ const SEL = {
   date: '.bf-livescores-start-date',
   label: '.label',
   loaded: '#ssc-lsec, .ssc-lif, bf-coupon-table, .coupon-table',
-  next: 'a.coupon-page-navigation__link--next:not(.coupon-page-navigation__link--disabled)',
+  option: '.market-type-filter .option-list-item',
 };
-const MAX_PAGES = 3;
+
+/**
+ * Mercados que se leen, con el texto del selector de la página de la liga. La página abre
+ * con «Cuotas de partido» (1X2); al elegir otro, cada partido enseña el número de ese mercado.
+ * Las claves son las de Contrapeso (js/odds.js): h2h, btts, tot:<línea>.
+ */
+export const BETFAIR_ES_MARKETS = [
+  ['btts', 'Marcan ambos equipos'],
+  ['tot:1.5', 'Más/menos de 1.5 goles'],
+  ['tot:2.5', 'Más/menos de 2.5 goles'],
+  ['tot:3.5', 'Más/menos de 3.5 goles'],
+  ['tot:4.5', 'Más/menos de 4.5 goles'],
+];
 
 /** Fuente para el oddsfeed: `fetchEvents()` → { events: enlaces, errors }. */
 export function createBetfairLinks(opts = {}) {
@@ -56,13 +68,28 @@ async function scrapeLeague(browser, league, timeoutMs) {
     }
     await page.waitForTimeout(800); // terminan de pintarse los últimos partidos
     const rows = await page.evaluate(extractRows, SEL);
-    for (let i = 1; i < MAX_PAGES; i++) {
-      const next = await page.$(SEL.next);
-      if (!next) break;
-      const first = await page.$eval(SEL.event, (a) => a.getAttribute('data-market-id')).catch(() => null);
-      await next.click();
-      await page.waitForFunction(([sel, before]) => document.querySelector(sel)?.getAttribute('data-market-id') !== before, [SEL.event, first], { timeout: 8000 }).catch(() => {});
-      rows.push(...await page.evaluate(extractRows, SEL));
+    // El resto de mercados: se elige cada uno en el selector y se apunta su número por partido.
+    const seen = new Set(rows.map((r) => r.marketId)); // un número solo vale para un tipo de mercado
+    const listSig = (sel) => Array.from(document.querySelectorAll(sel), (a) => a.getAttribute('data-market-id')).join(',');
+    for (const [mk, label] of BETFAIR_ES_MARKETS) {
+      const before = await page.evaluate(listSig, SEL.event);
+      const picked = await page.$$eval(SEL.option, (items, text) => {
+        const item = items.find((x) => x.textContent.trim() === text);
+        if (item) item.click();
+        return !!item;
+      }, label);
+      if (!picked) continue;
+      // Se espera a que cambie la lista (si ningún partido tiene ese mercado abierto, se vacía)
+      // y a que termine de pintarse.
+      const changed = await page.waitForFunction(([sel, prev]) => Array.from(document.querySelectorAll(sel), (a) => a.getAttribute('data-market-id')).join(',') !== prev,
+        [SEL.event, before], { timeout: 6000 }).then(() => true, () => false);
+      if (!changed) continue;
+      await page.waitForTimeout(1200);
+      const ids = await page.evaluate(extractIds, SEL);
+      for (const r of rows) {
+        const id = ids[r.eventId];
+        if (id && !seen.has(id)) { r.markets[mk] = id; seen.add(id); }
+      }
     }
     return rows;
   } finally {
@@ -78,11 +105,24 @@ function extractRows(sel) {
     return {
       marketId: a.getAttribute('data-market-id') || '',
       eventId: a.getAttribute('data-event-or-meeting-id') || '',
+      href: a.getAttribute('href') || '',
       teams: Array.from(a.querySelectorAll(sel.team), text),
       date: text(date?.querySelector(sel.label)) || text(date),
       live: !!date && /in-play/.test(date.className),
+      markets: {},
     };
   });
+}
+
+/** Se ejecuta dentro de la página: { idDelPartido: númeroDelMercadoElegido }. */
+function extractIds(sel) {
+  const out = {};
+  document.querySelectorAll(sel.event).forEach((a) => {
+    const ev = a.getAttribute('data-event-or-meeting-id');
+    const mid = a.getAttribute('data-market-id');
+    if (ev && mid) out[ev] = mid;
+  });
+  return out;
 }
 
 /** Filas leídas → enlaces { id, home, away, start, marketId, eventId, url, league }. */
@@ -101,6 +141,10 @@ export function toLinks(rows, league, now = new Date()) {
       marketId: r.marketId,
       eventId: /^\d+$/.test(r.eventId || '') ? r.eventId : null,
       url: betfairMarketUrl(r.marketId),
+      // Página del partido con todos sus mercados (para los que no tienen número aquí).
+      eventUrl: betfairEventUrl(r.href),
+      // Número de mercado de cada tipo de apuesta (h2h es el de «Cuotas del partido»).
+      markets: Object.fromEntries([['h2h', r.marketId], ...Object.entries(r.markets || {}).filter(([, id]) => /^1\.\d+$/.test(id))]),
     });
   }
   return out;
@@ -108,6 +152,15 @@ export function toLinks(rows, league, now = new Date()) {
 
 /** Página del mercado en Betfair.es (la que enseña Local / Empate / Visitante). */
 export const betfairMarketUrl = (marketId) => `${BETFAIR_ES}/football/market/${marketId}`;
+
+/** Página del partido a partir del enlace relativo de la lista («es/fútbol/…-apuestas-<id>»). */
+export function betfairEventUrl(href) {
+  const path = String(href || '').replace(/^\/+/, '').replace(/^exchange\/plus\//, '');
+  if (!/^es\/[^?#]*-apuestas-\d+$/.test(path)) return null;
+  let decoded = path;
+  try { decoded = decodeURI(path); } catch { /* tal cual */ }
+  return `${BETFAIR_ES}/${encodeURI(decoded)}`;
+}
 
 const MONTHS = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, sept: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 };
 
