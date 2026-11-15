@@ -61,6 +61,7 @@ before(async () => {
     SITE_URL: 'http://localhost:9999',
     DATA_DIR: dir,
     ADMIN_EMAILS: 'admin@example.com',
+    ADMIN_INVITE: 'codigo-de-construccion-123',
     STRIPE_SECRET_KEY: 'sk_test',
     STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     STRIPE_API_BASE: `${mockBase}/v1`,
@@ -358,4 +359,55 @@ test('seguridad: archivos privados, origen y método', async () => {
   const form = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'email=a&password=b' });
   assert.equal(form.status, 415);
   assert.equal((await fetch(`${base}/api/nada`)).status, 404);
+});
+
+test('administración: invitaciones de un uso, que caducan, y código de construcción', async () => {
+  const reg = async (email) => {
+    const c = client();
+    const r = await c('POST', '/api/auth/register', { email, password: 'secreto-largo', adult: true, terms: true });
+    assert.equal(r.status, 200, email);
+    return c;
+  };
+  const boss = await reg('jefa-inv@example.com');
+  const guest = await reg('invitado-inv@example.com');
+  const other = await reg('otro-inv@example.com');
+
+  // Sin ser admin no se crean invitaciones ni se entra al panel.
+  assert.equal((await guest('POST', '/api/admin/invites', {})).status, 403);
+  assert.equal((await guest('GET', '/api/admin/overview')).status, 403);
+  // Un código inventado no vale, y sin sesión tampoco.
+  assert.equal((await guest('POST', '/api/auth/invite', { token: 'inventado' })).status, 400);
+  assert.equal((await client()('POST', '/api/auth/invite', { token: 'codigo-de-construccion-123' })).status, 401);
+
+  // Fase de construcción: el código de ADMIN_INVITE convierte la cuenta en administradora.
+  let r = await boss('POST', '/api/auth/invite', { token: 'codigo-de-construccion-123' });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.user.role, 'admin');
+  assert.equal((await boss('GET', '/api/admin/overview')).data.constructionInvite, true);
+
+  // La administradora crea un enlace de un uso: sirve a la primera cuenta y a la segunda ya no.
+  r = await boss('POST', '/api/admin/invites', { note: 'socio', maxUses: 1, days: 7 });
+  assert.equal(r.status, 200);
+  const token = new URL(r.data.link.replace('#invitacion', '')).searchParams.get('inv');
+  assert.match(r.data.link, /^http:\/\/localhost:9999\/\?inv=.+#invitacion$/);
+  r = await guest('POST', '/api/auth/invite', { token });
+  assert.equal(r.data.user.role, 'admin');
+  assert.equal((await other('POST', '/api/auth/invite', { token })).status, 400, 'ya se ha usado');
+
+  const ov = (await boss('GET', '/api/admin/overview')).data;
+  const inv = ov.invites.find((i) => i.note === 'socio');
+  assert.deepEqual([inv.uses, inv.active, inv.usedBy], [1, false, ['invitado-inv@example.com']]);
+  assert.equal(JSON.stringify(ov.invites).includes(token), false, 'el código no se guarda ni se muestra');
+
+  // Borrar una invitación la anula.
+  r = await boss('POST', '/api/admin/invites', { maxUses: 5 });
+  const t2 = new URL(r.data.link.replace('#invitacion', '')).searchParams.get('inv');
+  assert.equal((await boss('DELETE', `/api/admin/invites/${r.data.invite.id}`)).status, 200);
+  assert.equal((await other('POST', '/api/auth/invite', { token: t2 })).status, 400);
+
+  // Una admin puede quitar el permiso a otra, pero no a sí misma.
+  const guestId = ov.users.find((u) => u.email === 'invitado-inv@example.com').id;
+  const bossId = ov.users.find((u) => u.email === 'jefa-inv@example.com').id;
+  assert.equal((await boss('PATCH', `/api/admin/users/${guestId}`, { role: 'user' })).data.user.role, 'user');
+  assert.equal((await boss('PATCH', `/api/admin/users/${bossId}`, { role: 'user' })).data.user.role, 'admin');
 });

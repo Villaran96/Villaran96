@@ -137,6 +137,41 @@ function renderReset() {
 route('cuenta', { render: renderCuenta, nav: 'cuenta' });
 route('restablecer', { render: renderReset, nav: 'cuenta' });
 
+/* ------------------------------------------------------------ invitación de administrador */
+
+// El enlace es /?inv=<código>#invitacion. Si aún no has entrado, el código se guarda
+// y se aplica solo al entrar o crear la cuenta.
+const inviteToken = () => new URLSearchParams(location.search).get('inv') || state.ui.afterLogin?.invite || '';
+
+function renderInvite() {
+  const head = pageHead('Invitación de administrador', 'Con ella puedes cambiar planes, precios, textos, guías, promociones y usuarios de la web.');
+  const card = (body) => `${head}<section class="card invite-card">${body}</section>`;
+  if (!session.backend) return card('<p>Las invitaciones necesitan el servidor de Contrapeso en marcha. Abre la web desde él (por ejemplo, http://localhost:8080).</p>');
+  const token = inviteToken();
+  if (session.user?.role === 'admin') {
+    return card(`<p>${icon('check', 16)} Tu cuenta <b>${esc(session.user.email)}</b> ya es administradora.</p><a class="btn btn-primary" href="#admin">Ir a Administración</a>`);
+  }
+  if (!token) return card('<p>Falta el código de la invitación. Abre el enlace completo que te pasaron o pide otro.</p>');
+  if (!session.user) {
+    return card(`<p>Te han invitado a administrar la web. Entra con tu cuenta o créala: la invitación se aplica sola al terminar.</p>
+      <button class="btn btn-primary" data-act="invite-login">Entrar o crear cuenta</button>`);
+  }
+  return card(`<p>Vas a convertir tu cuenta <b>${esc(session.user.email)}</b> en administradora.</p>
+    <button class="btn btn-primary" data-act="invite-accept">Aceptar invitación</button>`);
+}
+
+async function acceptInvite(token) {
+  const { user } = await api.acceptInvite(token);
+  session.user = user;
+  if (state.ui.afterLogin?.invite) { state.ui.afterLogin = null; save(); }
+  history.replaceState(null, '', `${location.pathname}#admin`);
+  paintAccount();
+  toast('Ya eres administrador', 'good');
+  go('admin');
+}
+
+route('invitacion', { render: renderInvite, nav: 'cuenta' });
+
 /* ------------------------------------------------------------ acciones */
 
 async function afterAuth(user) {
@@ -145,6 +180,9 @@ async function afterAuth(user) {
   await refreshSession();
   paintAccount();
   const pending = state.ui.afterLogin;
+  if (pending?.invite) {
+    try { await acceptInvite(pending.invite); return; } catch (e) { toast(e.message, 'warn'); }
+  }
   state.ui.afterLogin = null;
   save();
   if (pending?.plan) {
@@ -166,6 +204,15 @@ async function busy(form, fn) {
 
 registerActions({
   'account-tab': (b) => { state.ui.accountTab = b.dataset.tab; save(); render(); },
+  'invite-login': () => {
+    state.ui.afterLogin = { invite: inviteToken() };
+    save();
+    go('cuenta');
+  },
+  'invite-accept': async (b) => {
+    b.disabled = true;
+    try { await acceptInvite(inviteToken()); } catch (e) { toast(e.message, 'warn'); b.disabled = false; }
+  },
   'form:login': (form) => busy(form, async () => {
     const { user } = await api.login({ email: val(form, 'email'), password: val(form, 'password') });
     toast('Has entrado', 'good');

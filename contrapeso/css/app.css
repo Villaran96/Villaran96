@@ -1653,3 +1653,17 @@ table.kv td { color: var(--fg); }
 .menu-groups { display: grid; gap: 14px; }
 .menu-group { padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .menu-group-title { display: flex; align-items: center; gap: 8px; margin: 2px 6px 8px; font: 700 13px var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--brass); }
+
+/* ---------- Invitaciones de administrador ---------- */
+.admin-invites { margin-bottom: 18px; }
+.admin-invites h3 { margin: 0 0 6px; }
+.invite-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; margin: 14px 0 6px; }
+.invite-link { display: flex; gap: 8px; margin-top: 12px; }
+.invite-link input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 13px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: transparent; color: inherit; }
+.admin-table tr.is-muted td { opacity: .55; }
+.invite-card { max-width: 560px; }
+.invite-card p { margin: 0 0 14px; }
+@media (max-width: 720px) {
+  .invite-form { grid-template-columns: 1fr 1fr; }
+  .invite-form .field:first-child, .invite-form button { grid-column: 1 / -1; }
+}

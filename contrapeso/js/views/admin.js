@@ -229,10 +229,38 @@ function needsServer() {
   return '<div class="empty panel"><p>Disponible cuando la web funciona con el servidor.</p><p class="muted small">En la vista previa no hay usuarios ni pagos.</p></div>';
 }
 
+let lastInviteLink = null;
+
+function invitesCard(d) {
+  const list = [...(d.invites || [])].reverse();
+  return `<section class="card admin-invites">
+    <h3>Invitaciones de administrador</h3>
+    <p class="muted small">Quien abra el enlace con su cuenta pasa a administrador: puede cambiar planes, precios, textos, guías, promociones y usuarios. Pásalo solo a gente de confianza.${d.constructionInvite ? ' Además, mientras esté puesto <code>ADMIN_INVITE</code> en el <code>.env</code> del servidor, vale también ese enlace de construcción.' : ''}</p>
+    ${lastInviteLink ? `<div class="invite-link"><input readonly value="${esc(lastInviteLink)}" aria-label="Enlace de invitación" onclick="this.select()"><button class="btn btn-sm btn-primary" data-act="admin-invite-copy">Copiar</button></div>
+      <p class="muted small">Cópialo ahora: por seguridad no se vuelve a mostrar.</p>` : ''}
+    <form class="invite-form" data-form="admin-invite">
+      <label class="field"><span class="field-label">Para quién (nota)</span><span class="field-input"><input name="note" maxlength="80" placeholder="Ej.: socio, diseñadora"></span></label>
+      <label class="field"><span class="field-label">Usos</span><span class="field-input"><input name="maxUses" type="number" min="1" max="50" value="1"></span></label>
+      <label class="field"><span class="field-label">Caduca en (días, 0 = nunca)</span><span class="field-input"><input name="days" type="number" min="0" max="365" value="7"></span></label>
+      <button class="btn btn-primary" type="submit">${icon('plus', 15)} Crear enlace</button>
+    </form>
+    ${list.length ? `<div class="table-wrap"><table class="ledger admin-table">
+      <thead><tr><th>Nota</th><th>Creada</th><th>Usos</th><th>Caduca</th><th>Usada por</th><th></th></tr></thead>
+      <tbody>${list.map((i) => `<tr class="${i.active ? '' : 'is-muted'}">
+        <td>${esc(i.note || '—')}<br><span class="muted small">${esc(i.createdBy)}</span></td>
+        <td class="nowrap">${esc(fmt.day(i.createdAt))}</td>
+        <td>${i.uses} de ${i.maxUses}</td>
+        <td class="nowrap">${i.expires ? esc(fmt.day(i.expires)) : 'Nunca'}${i.active ? '' : '<br><span class="muted small">ya no vale</span>'}</td>
+        <td class="small">${i.usedBy.map(esc).join('<br>') || '—'}</td>
+        <td><button class="btn btn-ghost btn-xs" data-act="admin-invite-delete" data-id="${esc(i.id)}">Borrar</button></td>
+      </tr>`).join('')}</tbody></table></div>` : ''}
+  </section>`;
+}
+
 function usersTab(d) {
   if (!session.backend) return needsServer();
-  return `<div class="table-wrap"><table class="ledger admin-table">
-    <thead><tr><th>Usuario</th><th>Plan</th><th>Estado</th><th>Alta</th><th>Contrato</th><th>Cambiar plan</th></tr></thead>
+  return `${invitesCard(d)}<div class="table-wrap"><table class="ledger admin-table">
+    <thead><tr><th>Usuario</th><th>Plan</th><th>Estado</th><th>Alta</th><th>Contrato</th><th>Cambiar plan</th><th>Rol</th></tr></thead>
     <tbody>${d.users.map((u) => `<tr>
       <td><b>${esc(u.name || '')}</b><br><span class="muted small">${esc(u.email)}${u.role === 'admin' ? ' · admin' : ''}</span></td>
       <td>${esc(plans()[u.plan]?.name || u.plan)}</td>
@@ -240,7 +268,8 @@ function usersTab(d) {
       <td class="nowrap">${esc(fmt.day(u.createdAt))}</td>
       <td>${u.contract ? `<a href="#contrato" data-act="open-contract" data-id="${esc(u.contract.id)}">Ver</a>` : '—'}</td>
       <td><select data-act-change="admin-user-plan" data-id="${esc(u.id)}" aria-label="Plan de ${esc(u.email)}">${PLAN_ORDER.map((id) => `<option value="${id}" ${u.subscribedPlan === id ? 'selected' : ''}>${esc(plans()[id].name)}</option>`).join('')}</select></td>
-    </tr>`).join('') || '<tr><td colspan="6" class="muted">Sin usuarios todavía.</td></tr>'}</tbody>
+      <td class="nowrap">${u.id === session.user?.id ? '<span class="muted small">Tú (admin)</span>' : `<button class="btn btn-ghost btn-xs" data-act="admin-user-role" data-id="${esc(u.id)}" data-role="${u.role === 'admin' ? 'user' : 'admin'}">${u.role === 'admin' ? 'Quitar admin' : 'Hacer admin'}</button>`}</td>
+    </tr>`).join('') || '<tr><td colspan="7" class="muted">Sin usuarios todavía.</td></tr>'}</tbody>
   </table></div>
   <p class="muted small">Cambiar el plan a mano da acceso sin pasar por Stripe (por ejemplo, para regalar un mes). No cambia lo que Stripe cobra.</p>`;
 }
@@ -649,6 +678,33 @@ registerActions({
     state.ui.adminLinks = null;
     toast('Enlaces guardados', 'good');
     render();
+  }),
+  'form:admin-invite': withToast(async (form) => {
+    const { link } = await api.admin.createInvite({
+      note: form.elements.note.value, maxUses: Number(form.elements.maxUses.value), days: Number(form.elements.days.value),
+    });
+    lastInviteLink = link;
+    overview = null;
+    await loadOverview();
+    toast('Enlace creado', 'good');
+  }),
+  'admin-invite-copy': withToast(async () => {
+    await navigator.clipboard.writeText(lastInviteLink);
+    toast('Enlace copiado', 'good');
+  }),
+  'admin-invite-delete': withToast(async (b) => {
+    if (!confirm('¿Borrar esta invitación? El enlace dejará de valer.')) return;
+    await api.admin.deleteInvite(b.dataset.id);
+    overview = null;
+    await loadOverview();
+  }),
+  'admin-user-role': withToast(async (b) => {
+    const making = b.dataset.role === 'admin';
+    if (!confirm(making ? 'Esta cuenta podrá cambiar todo el contenido, los planes y los usuarios. ¿Seguro?' : '¿Quitar el permiso de administrador a esta cuenta?')) return;
+    await api.admin.patchUser(b.dataset.id, { role: b.dataset.role });
+    overview = null;
+    await loadOverview();
+    toast(making ? 'Ahora es administrador' : 'Ya no es administrador', 'good');
   }),
   'admin-app': withToast(async (b) => {
     await api.admin.patchApplication(b.dataset.id, b.dataset.status);

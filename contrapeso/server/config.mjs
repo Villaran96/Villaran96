@@ -42,6 +42,9 @@ export function loadConfig(env = envWithDotEnv()) {
     dataDir: env.DATA_DIR || join(ROOT, 'data'),
     cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === '1' : siteUrl.startsWith('https://'),
     adminEmails: list(env.ADMIN_EMAILS, []).map((e) => e.toLowerCase()),
+    // Fase de construcción: quien abra /?inv=<código>#invitacion con su cuenta pasa a administrador.
+    // Mínimo 16 caracteres; vacío = solo valen las invitaciones creadas en el panel.
+    adminInvite: String(env.ADMIN_INVITE || '').trim().length >= 16 ? String(env.ADMIN_INVITE).trim() : '',
     allowOrigin: env.ALLOW_ORIGIN || '',
     odds: {
       // The Odds API. La clave nunca sale del servidor, aunque se llame NEXT_PUBLIC_.

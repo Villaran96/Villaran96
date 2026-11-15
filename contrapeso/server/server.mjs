@@ -8,7 +8,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
@@ -288,6 +288,50 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
   });
 
   route('GET', '/api/auth/me', (ctx) => ({ user: publicUser(ctx.user) }));
+
+  /* ------ invitaciones de administrador */
+
+  const inviteLink = (token) => `${cfg.siteUrl.replace(/\/$/, '')}/?inv=${encodeURIComponent(token)}#invitacion`;
+  const sameSecret = (a, b) => {
+    const x = Buffer.from(sha256(a));
+    const y = Buffer.from(sha256(b));
+    return x.length === y.length && timingSafeEqual(x, y);
+  };
+  const publicInvite = (i) => ({
+    id: i.id, note: i.note, createdBy: i.createdBy, createdAt: i.createdAt, expires: i.expires, maxUses: i.maxUses, uses: i.uses, usedBy: i.usedBy,
+    active: (!i.expires || Date.parse(i.expires) > Date.now()) && i.uses < i.maxUses,
+  });
+
+  // Acepta una invitación con la sesión iniciada: la cuenta pasa a administradora.
+  route('POST', '/api/auth/invite', async (ctx) => {
+    if (!limitAuth(`invite:${ipOf(ctx.req)}`)) throw new HttpError(429, 'Demasiados intentos. Espera unos minutos.');
+    const user = requireUser(ctx);
+    const token = str((await readJson(ctx)).token, 200);
+    if (!token) throw new HttpError(400, 'Falta el código de la invitación.');
+    let via = null;
+    if (cfg.adminInvite && sameSecret(token, cfg.adminInvite)) {
+      via = 'código de construcción (ADMIN_INVITE)';
+    } else {
+      const hash = sha256(token);
+      const inv = db.data.invites.find((i) => i.hash === hash);
+      if (!inv || (inv.expires && Date.parse(inv.expires) <= Date.now()) || inv.uses >= inv.maxUses) {
+        throw new HttpError(400, 'La invitación no vale: ha caducado, ya se ha usado o no existe. Pide otra.');
+      }
+      if (!inv.usedBy.includes(user.email)) {
+        inv.uses += 1;
+        inv.usedBy.push(user.email);
+      }
+      via = `invitación de ${inv.createdBy}`;
+    }
+    if (user.role !== 'admin') {
+      user.role = 'admin';
+      user.adminSince = new Date().toISOString();
+      user.adminVia = via;
+    }
+    db.save();
+    log(`[admin] ${user.email} es administrador (${via})`);
+    return { user: publicUser(user) };
+  });
 
   route('POST', '/api/auth/forgot', async (ctx) => {
     if (!limitAuth(`forgot:${ipOf(ctx.req)}`)) throw new HttpError(429, 'Demasiados intentos. Espera unos minutos.');
@@ -599,6 +643,8 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
     return {
       users: db.data.users.map((u) => ({ ...publicUser(u), stripeCustomerId: u.stripeCustomerId || null })),
       applications: db.data.applications,
+      invites: db.data.invites.map(publicInvite),
+      constructionInvite: !!cfg.adminInvite,
       contracts: db.data.contracts.map((c) => ({
         id: c.id, userId: c.userId, signer: { ...c.signer, dni: `${c.signer.dni.slice(0, 3)}•••${c.signer.dni.slice(-2)}` }, signedAt: c.signedAt, hash: c.hash, version: c.version, ip: c.ip,
       })),
@@ -742,6 +788,37 @@ export async function createApp(cfg = loadConfig(), { fetchImpl = fetch, log = c
     if (b.role != null && ['user', 'admin'].includes(b.role) && user.id !== admin.id) user.role = b.role;
     db.save();
     return { user: publicUser(user) };
+  });
+
+  // Crea un enlace de invitación de administrador. El código solo se ve ahora: se guarda su huella.
+  route('POST', '/api/admin/invites', async (ctx) => {
+    const admin = requireAdmin(ctx);
+    const b = await readJson(ctx);
+    const days = Math.max(0, Math.min(365, Number(b.days) || 0));
+    const { token, hash } = newToken();
+    const inv = {
+      id: randomUUID(),
+      hash,
+      note: str(b.note, 80),
+      createdBy: admin.email,
+      createdAt: new Date().toISOString(),
+      expires: days ? new Date(Date.now() + days * 86400000).toISOString() : null,
+      maxUses: Math.max(1, Math.min(50, Math.round(Number(b.maxUses) || 1))),
+      uses: 0,
+      usedBy: [],
+    };
+    db.data.invites.push(inv);
+    db.save();
+    return { invite: publicInvite(inv), link: inviteLink(token) };
+  });
+
+  route('DELETE', '/api/admin/invites/:id', (ctx) => {
+    requireAdmin(ctx);
+    const before = db.data.invites.length;
+    db.data.invites = db.data.invites.filter((i) => i.id !== ctx.params.id);
+    if (db.data.invites.length === before) throw new HttpError(404, 'Invitación no encontrada.');
+    db.save();
+    return { ok: true };
   });
 
   route('PATCH', '/api/admin/applications/:id', async (ctx) => {

@@ -35,6 +35,7 @@ export const register = (b) => request('POST', '/api/auth/register', b);
 export const login = (b) => request('POST', '/api/auth/login', b);
 export const logout = () => request('POST', '/api/auth/logout', {});
 export const me = () => request('GET', '/api/auth/me');
+export const acceptInvite = (token) => request('POST', '/api/auth/invite', { token });
 export const forgot = (email) => request('POST', '/api/auth/forgot', { email });
 export const reset = (token, password) => request('POST', '/api/auth/reset', { token, password });
 export const updateMe = (b) => request('PATCH', '/api/me', b);
@@ -60,6 +61,8 @@ export const admin = {
   putContent: (kind, items) => request('PUT', `/api/admin/content/${kind}`, { items }),
   putSettings: (b) => request('PUT', '/api/admin/settings', b),
   patchUser: (id, b) => request('PATCH', `/api/admin/users/${encodeURIComponent(id)}`, b),
+  createInvite: (b) => request('POST', '/api/admin/invites', b),
+  deleteInvite: (id) => request('DELETE', `/api/admin/invites/${encodeURIComponent(id)}`),
   patchApplication: (id, status) => request('PATCH', `/api/admin/applications/${encodeURIComponent(id)}`, { status }),
   stripeSetup: () => request('POST', '/api/admin/stripe/setup', {}),
   createCoupon: (b) => request('POST', '/api/admin/stripe/coupon', b),

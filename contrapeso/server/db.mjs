@@ -10,6 +10,8 @@ const EMPTY = () => ({
   resets: [],
   contracts: [],
   applications: [],
+  // Invitaciones de administrador: { id, hash, note, createdBy, createdAt, expires, maxUses, uses, usedBy }.
+  invites: [],
   userData: {},
   content: null,
   settings: {},
