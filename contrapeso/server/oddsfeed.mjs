@@ -6,6 +6,7 @@ import { createBetfairClient } from './betfair.mjs';
 import { mergeExchange, mergeBookmakers } from './merge.mjs';
 import { createOddsApiIo } from './oddsapiio.mjs';
 import { createSportium } from './sportium.mjs';
+import { createDaznBet } from './daznbet.mjs';
 
 /** Milisegundos hasta el día 1 del mes siguiente (UTC), cuando vuelven los créditos. */
 export function msToNextMonth(now = Date.now()) {
@@ -25,12 +26,15 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
 
   const io = cfg.oddsApiIo?.key ? createOddsApiIo({ ...cfg.oddsApiIo, fetchImpl }) : null;
 
-  // Sportium se lee de su web cada SPORTIUM_MINUTES; entre medias se reutilizan sus últimas cuotas.
-  const sp = cfg.sportium?.enabled ? createSportium({ ...cfg.sportium, log }) : null;
-  const spEvery = sp ? cfg.sportium.refreshMinutes * 60000 : Infinity;
-  let sportium = { events: [], at: 0 };
+  // Casas que se leen de su web (Sportium, DAZN Bet), cada una cada *_MINUTES;
+  // entre medias se reutilizan sus últimas cuotas.
+  const web = [
+    cfg.sportium?.enabled && { name: 'Sportium', src: createSportium({ ...cfg.sportium, log }), every: cfg.sportium.refreshMinutes * 60000 },
+    cfg.daznbet?.enabled && { name: 'DAZN Bet', src: createDaznBet({ ...cfg.daznbet, log }), every: cfg.daznbet.refreshMinutes * 60000 },
+  ].filter(Boolean).map((w) => ({ ...w, events: [], at: 0 }));
+  const spEvery = Math.min(Infinity, ...web.map((w) => w.every));
 
-  const configured = () => !!(cfg.odds.key || bf || io || sp);
+  const configured = () => !!(cfg.odds.key || bf || io || web.length);
 
   async function refresh() {
     if (!configured()) return cache;
@@ -72,24 +76,26 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
           sources.push(`The Odds API (${theOdds.events.length} partidos)`);
         }
       }
-      if (sp) {
+      // Las webs se leen de una en una: con dos navegadores a la vez el equipo va justo y
+      // alguna liga tarda demasiado en pintarse.
+      for (const w of web) {
         const t = clock();
-        if (!sportium.at || t - sportium.at >= spEvery) {
-          try {
-            const r = await sp.fetchEvents();
-            errors.push(...r.errors);
-            // Si una lectura sale vacía por un fallo, se conservan las últimas cuotas buenas.
-            sportium = { events: r.events.length || !r.errors.length ? r.events : sportium.events, at: t };
-          } catch (e) {
-            errors.push(`Sportium: ${e.message}`);
-            sportium = { ...sportium, at: t };
-          }
+        if (w.at && t - w.at < w.every) continue;
+        try {
+          const r = await w.src.fetchEvents();
+          errors.push(...r.errors);
+          // Si una lectura sale vacía por un fallo, se conservan las últimas cuotas buenas.
+          if (r.events.length || !r.errors.length) w.events = r.events;
+        } catch (e) {
+          errors.push(`${w.name}: ${e.message}`);
         }
-        const upcoming = sportium.events.filter((e) => Date.parse(e.start) > clock());
-        if (upcoming.length) {
-          events = events.length ? mergeBookmakers(events, upcoming) : upcoming;
-          sources.push(`Sportium (${upcoming.length} partidos)`);
-        }
+        w.at = t;
+      }
+      for (const w of web) {
+        const upcoming = w.events.filter((e) => Date.parse(e.start) > clock());
+        if (!upcoming.length) continue;
+        events = events.length ? mergeBookmakers(events, upcoming) : upcoming;
+        sources.push(`${w.name} (${upcoming.length} partidos)`);
       }
       if (bf) {
         try {

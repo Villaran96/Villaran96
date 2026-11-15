@@ -80,6 +80,14 @@ export function loadConfig(env = envWithDotEnv()) {
       channel: env.SPORTIUM_CHANNEL || '',
       refreshMinutes: Math.max(2, Number(env.SPORTIUM_MINUTES || 5)),
     },
+    daznbet: {
+      // Lee la web de DAZN Bet con Playwright (ninguna API trae su versión española). DAZNBET=1 lo activa.
+      enabled: /^(1|true|si|sí|on)$/i.test(String(env.DAZNBET || '').trim()),
+      leagues: list(env.DAZNBET_LEAGUES, ['laliga', 'premier', 'seriea', 'bundesliga', 'ligue1']),
+      // Por defecto, el mismo navegador que Sportium.
+      channel: env.DAZNBET_CHANNEL || env.SPORTIUM_CHANNEL || '',
+      refreshMinutes: Math.max(2, Number(env.DAZNBET_MINUTES || 5)),
+    },
     betfair: {
       appKey: env.BETFAIR_APP_KEY || '',
       username: env.BETFAIR_USERNAME || '',

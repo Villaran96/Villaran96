@@ -35,6 +35,8 @@ const ALIASES = {
   'at madrid': 'atletico madrid', 'ath madrid': 'atletico madrid', 'o marsella': 'marseille', 'o lyon': 'lyon',
   'napoles': 'napoli', 'genova': 'genoa', 'estrasburgo': 'strasbourg', 'w bremen': 'werder bremen',
   'cologne': 'koln', 'colonia': 'koln', 'bayern m': 'bayern', 'b leverkusen': 'leverkusen',
+  // Nombres de DAZN Bet.
+  'stade rennais': 'rennes', 'stade rennes': 'rennes', 'rennais': 'rennes',
   'la lakers': 'los angeles lakers', 'la clippers': 'los angeles clippers', 'ny knicks': 'new york knicks',
   'okc thunder': 'oklahoma city thunder', 'gs warriors': 'golden state warriors',
 };

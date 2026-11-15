@@ -8,7 +8,8 @@
     "build": "node scripts/build.mjs",
     "snapshot": "node scripts/snapshot.mjs",
     "check:cuotas": "node scripts/snapshot.mjs --check",
-    "sportium": "node scripts/sportium.mjs"
+    "sportium": "node scripts/sportium.mjs",
+    "daznbet": "node scripts/daznbet.mjs"
   },
   "optionalDependencies": {
     "playwright": "1.48.2"
