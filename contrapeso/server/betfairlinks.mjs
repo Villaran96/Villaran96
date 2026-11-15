@@ -34,6 +34,7 @@ const SEL = {
   label: '.label',
   loaded: '#ssc-lsec, .ssc-lif, bf-coupon-table, .coupon-table',
   option: '.market-type-filter .option-list-item',
+  price: 'td.coupon-runners button',
 };
 
 /**
@@ -85,11 +86,19 @@ async function scrapeLeague(browser, league, timeoutMs) {
         [SEL.event, before], { timeout: 6000 }).then(() => true, () => false);
       if (!changed) continue;
       await page.waitForTimeout(1200);
-      const ids = await page.evaluate(extractIds, SEL);
+      const view = await page.evaluate(extractRows, SEL);
+      const byEvent = new Map(view.map((v) => [v.eventId, v]));
       for (const r of rows) {
-        const id = ids[r.eventId];
-        if (id && !seen.has(id)) { r.markets[mk] = id; seen.add(id); }
+        const v = byEvent.get(r.eventId);
+        if (!v || !v.marketId || seen.has(v.marketId)) continue;
+        r.markets[mk] = v.marketId;
+        if (Object.keys(v.prices[''] || {}).length) r.prices[mk] = v.prices[''];
+        seen.add(v.marketId);
       }
+    }
+    for (const r of rows) {
+      if (Object.keys(r.prices[''] || {}).length) r.prices.h2h = r.prices[''];
+      delete r.prices[''];
     }
     return rows;
   } finally {
@@ -97,11 +106,45 @@ async function scrapeLeague(browser, league, timeoutMs) {
   }
 }
 
-/** Se ejecuta dentro de la página: un objeto por partido con su mercado, equipos y hora. */
+/**
+ * Se ejecuta dentro de la página: un objeto por partido con su mercado, equipos, hora y las
+ * mejores cuotas del mercado que se ve (prices[''] = { selección: { back, backSize, lay, laySize } }).
+ * Las selecciones salen de la cabecera de la tabla («1 X 2», «Menos 2.5 / Más 2.5», «Sí / No»).
+ */
 function extractRows(sel) {
   const text = (el) => ((el && (el.getAttribute('title') || el.textContent)) || '').trim();
+  const num = (s) => {
+    const n = Number(String(s || '').replace(/[€\s]/g, '').replace(/,(?=\d{3}\b)/g, '').replace(',', '.'));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const keyOf = (label) => {
+    const s = label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    if (s === '1') return 'home';
+    if (s === 'x') return 'draw';
+    if (s === '2') return 'away';
+    if (/^menos\b/.test(s)) return 'under';
+    if (/^mas\b/.test(s)) return 'over';
+    if (s === 'si') return 'yes';
+    if (s === 'no') return 'no';
+    return null;
+  };
   return Array.from(document.querySelectorAll(sel.event), (a) => {
     const date = a.querySelector(sel.date);
+    const tr = a.closest('tr');
+    const heads = Array.from(tr?.closest('table')?.querySelectorAll('th') || [], (th) => th.textContent.trim())
+      .map(keyOf).filter(Boolean);
+    const view = {};
+    const buttons = Array.from(tr?.querySelectorAll(sel.price) || []);
+    // Dos botones por selección (a favor y en contra), en el orden de la cabecera.
+    if (heads.length && buttons.length === heads.length * 2) {
+      const read = (b) => Array.from(b.querySelectorAll('label'), (l) => l.textContent.trim());
+      heads.forEach((ok, i) => {
+        const [bp, bs] = read(buttons[i * 2]);
+        const [lp, ls] = read(buttons[i * 2 + 1]);
+        const p = { back: num(bp), backSize: num(bs), lay: num(lp), laySize: num(ls) };
+        if (p.back || p.lay) view[ok] = p;
+      });
+    }
     return {
       marketId: a.getAttribute('data-market-id') || '',
       eventId: a.getAttribute('data-event-or-meeting-id') || '',
@@ -110,19 +153,9 @@ function extractRows(sel) {
       date: text(date?.querySelector(sel.label)) || text(date),
       live: !!date && /in-play/.test(date.className),
       markets: {},
+      prices: { '': view },
     };
   });
-}
-
-/** Se ejecuta dentro de la página: { idDelPartido: númeroDelMercadoElegido }. */
-function extractIds(sel) {
-  const out = {};
-  document.querySelectorAll(sel.event).forEach((a) => {
-    const ev = a.getAttribute('data-event-or-meeting-id');
-    const mid = a.getAttribute('data-market-id');
-    if (ev && mid) out[ev] = mid;
-  });
-  return out;
 }
 
 /** Filas leídas → enlaces { id, home, away, start, marketId, eventId, url, league }. */
@@ -145,9 +178,38 @@ export function toLinks(rows, league, now = new Date()) {
       eventUrl: betfairEventUrl(r.href),
       // Número de mercado de cada tipo de apuesta (h2h es el de «Cuotas del partido»).
       markets: Object.fromEntries([['h2h', r.marketId], ...Object.entries(r.markets || {}).filter(([, id]) => /^1\.\d+$/.test(id))]),
+      // Libro de Betfair.es con las cuotas en contra que enseña la página (null si no hay).
+      book: exchangeBook(r, now),
     });
   }
   return out;
+}
+
+const SELECTIONS = { h2h: ['home', 'draw', 'away'], btts: ['yes', 'no'] };
+const selectionsOf = (mk) => SELECTIONS[mk] || (mk.startsWith('tot:') ? ['over', 'under'] : []);
+
+/**
+ * Libro del modelo interno para Betfair.es (igual que el de su API, server/betfair.mjs):
+ * m[mercado][selección] = { lay, size, back }; ids[mercado] = número de mercado.
+ */
+function exchangeBook(r, now) {
+  const m = {};
+  const ids = {};
+  for (const [mk, view] of Object.entries(r.prices || {})) {
+    const marketId = mk === 'h2h' ? r.marketId : r.markets?.[mk];
+    if (!/^1\.\d+$/.test(marketId || '')) continue;
+    for (const ok of selectionsOf(mk)) {
+      const p = view?.[ok];
+      if (!p?.lay) continue;
+      (m[mk] ||= {})[ok] = { lay: p.lay, size: p.laySize ?? null, back: p.back ?? null };
+    }
+    if (m[mk]) ids[mk] = marketId;
+  }
+  if (!Object.keys(m).length) return null;
+  return {
+    key: 'betfair_es', title: 'Betfair.es', exchange: true, updated: now.toISOString(),
+    link: betfairMarketUrl(r.marketId), m, ids, eventId: /^\d+$/.test(r.eventId || '') ? r.eventId : null,
+  };
 }
 
 /** Página del mercado en Betfair.es (la que enseña Local / Empate / Visitante). */

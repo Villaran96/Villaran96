@@ -162,8 +162,15 @@ export function attachBetfairLinks(events, links, { windowMinutes = 20, threshol
     if (!best) return ev;
     used.add(best.xe.id);
     matched += 1;
-    const { marketId, eventId, url, eventUrl, markets } = best.xe;
-    return { ...ev, bfes: { marketId, eventId, url, eventUrl: eventUrl || null, markets: markets || { h2h: marketId } } };
+    const { marketId, eventId, url, eventUrl, markets, book } = best.xe;
+    const bfes = { marketId, eventId, url, eventUrl: eventUrl || null, markets: markets || { h2h: marketId } };
+    // Cuotas en contra de la web de Betfair.es: sustituyen a Betfair internacional (no se puede
+    // usar desde España). Si ya hay Betfair.es de su API oficial, manda la API.
+    if (book && !ev.books.some((b) => b.key === 'betfair_es')) {
+      const books = [...ev.books.filter((b) => b.key !== 'betfair_ex_eu'), { ...book, m: best.swap ? swapH2h(book.m) : book.m }];
+      return { ...ev, books, bfes };
+    }
+    return { ...ev, bfes };
   });
   return { events: out, matched };
 }

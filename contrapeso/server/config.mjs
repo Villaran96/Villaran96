@@ -96,7 +96,7 @@ export function loadConfig(env = envWithDotEnv()) {
         : /^(1|true|si|sí|on)$/i.test(String(env.SPORTIUM || '').trim()) || /^(1|true|si|sí|on)$/i.test(String(env.DAZNBET || '').trim()),
       leagues: list(env.BETFAIR_LINKS_LEAGUES, ['laliga', 'premier', 'seriea', 'bundesliga', 'ligue1', 'champions', 'europa']),
       channel: env.BETFAIR_LINKS_CHANNEL || env.SPORTIUM_CHANNEL || env.DAZNBET_CHANNEL || '',
-      refreshMinutes: Math.max(5, Number(env.BETFAIR_LINKS_MINUTES || 20)),
+      refreshMinutes: Math.max(3, Number(env.BETFAIR_LINKS_MINUTES || 5)),
     },
     betfair: {
       appKey: env.BETFAIR_APP_KEY || '',

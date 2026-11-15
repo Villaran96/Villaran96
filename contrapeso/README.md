@@ -161,9 +161,14 @@ Instalación (Chrome o Edge): `chrome://extensions` → Modo de desarrollador �
 
 Igual que Sportium: el servidor lee el 1X2 prepartido de las 5 grandes ligas en su sportsbook (`sb-pp-esfe.daznbet.es`), dos jornadas por liga, con enlace directo a cada partido, y lo une al mismo partido de las demás fuentes. Se activa con `DAZNBET=1`, usa el mismo navegador que Sportium (`SPORTIUM_CHANNEL` o `DAZNBET_CHANNEL`) y se prueba con `npm run daznbet`. Selectores e ids de liga en `server/daznbet.mjs`; lo común a las dos casas (navegador, bloqueos, reintentos, fechas) en `server/scraper.mjs`.
 
-### Enlaces directos a Betfair.es
+### Betfair.es: cuotas en contra y enlaces directos (lectura de su web)
 
-Para que el botón de Betfair abra el partido exacto (la página con Local / Empate / Visitante y sus cuotas en contra) y no la portada, el servidor lee de la página pública de cada liga de Betfair.es el número del mercado «Cuotas del partido» de cada partido (`https://www.betfair.es/exchange/plus/football/market/<número>`). No lee cuotas ni usa APIs internas. Cubre La Liga, Premier, Serie A, Bundesliga, Ligue 1, Champions y Europa League, se repite cada `BETFAIR_LINKS_MINUTES` (20) y se prueba con `npm run betfairlinks`. Está activo si lo está Sportium o DAZN Bet (`BETFAIR_LINKS=0` lo apaga). Funciona sin la extensión y en el móvil; sin extensión, Contrapeso copia el importe para pegarlo en la hoja de apuestas. Con la extensión, además, marca la selección en contra y escribe el importe. Selectores en `server/betfairlinks.mjs`.
+Sin App Key de Betfair, el servidor lee la página pública de cada liga de Betfair.es (como Sportium: lo que se ve en pantalla, sin APIs internas). En el selector de mercado elige «Cuotas de partido», «Marcan ambos equipos» y «Más/menos 1,5 / 2,5 / 3,5 / 4,5 goles» y apunta de cada partido:
+
+- **La mejor cuota en contra y el dinero disponible** de cada selección. Sustituyen a Betfair internacional (de The Odds API), que no se puede usar desde España; así el oddsmatcher cruza Sportium y DAZN Bet con Betfair.es en todas las ligas, no solo en La Liga.
+- **El número de cada mercado** (`https://www.betfair.es/exchange/plus/football/market/<número>`) y la página del partido. El botón «Betfair.es» abre el mercado exacto de la apuesta o, si Betfair.es no lo tiene abierto, la página del partido.
+
+Si hay App Key (`BETFAIR_APP_KEY`), mandan las cuotas de la API oficial. Cubre La Liga, Premier, Serie A, Bundesliga, Ligue 1, Champions y Europa League, tarda unos 50 s, se repite cada `BETFAIR_LINKS_MINUTES` (5) y se prueba con `npm run betfairlinks`. Está activo si lo está Sportium o DAZN Bet (`BETFAIR_LINKS=0` lo apaga). Funciona sin la extensión y en el móvil; sin extensión, Contrapeso copia el importe para pegarlo en la hoja de apuestas. Con la extensión, además, marca la selección en contra y escribe el importe. Selectores en `server/betfairlinks.mjs`.
 
 Si el servidor está detrás de un proxy, Node necesita `NODE_USE_ENV_PROXY=1` (Node 22.21 o superior) para salir a internet con `fetch`.
 

@@ -128,7 +128,7 @@ export function createOddsFeed(cfg, { fetchImpl = fetch, log = console.log, now:
         if (upcoming.length) {
           const a = attachBetfairLinks(events, upcoming);
           events = a.events;
-          sources.push(`enlaces de Betfair.es (${a.matched} de ${upcoming.length} partidos)`);
+          sources.push(`Betfair.es web (${a.matched} de ${upcoming.length} partidos)`);
         }
       }
       const problem = theOdds.problem;

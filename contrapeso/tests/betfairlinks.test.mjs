@@ -31,8 +31,35 @@ test('betfairlinks: filas a enlaces, sin partidos en juego ni mercados raros', (
     marketId: '1.265235089', eventId: '36293039', url: 'https://www.betfair.es/exchange/plus/football/market/1.265235089',
     eventUrl: 'https://www.betfair.es/exchange/plus/es/f%C3%BAtbol/espa%C3%B1a-la-liga/rayo-vallecano-valencia-apuestas-36293039',
     markets: { h2h: '1.265235089', 'tot:2.5': '1.265235092' },
+    book: null,
   });
   assert.equal(betfairMarketUrl('1.5'), 'https://www.betfair.es/exchange/plus/football/market/1.5');
+});
+
+test('betfairlinks: cuotas en contra de la página → libro de Betfair.es que sustituye al internacional', () => {
+  const rows = [{
+    marketId: '1.265235089', eventId: '36293039', href: '', teams: ['Rayo Vallecano', 'Valencia'], date: 'nov. 21 16:15', live: false,
+    markets: { 'tot:2.5': '1.265235092' },
+    prices: {
+      h2h: { home: { back: 1.93, backSize: 160, lay: 2.06, laySize: 151 }, draw: { back: 3.55, backSize: 87, lay: 3.9, laySize: 79 }, away: { back: 4.1, backSize: 75, lay: null, laySize: null } },
+      'tot:2.5': { under: { back: 1.78, backSize: 45, lay: 2, laySize: 59 }, over: { back: 1.99, backSize: 64, lay: 2.28, laySize: 51 } },
+    },
+  }];
+  const [link] = toLinks(rows, 'laliga', NOW);
+  assert.equal(link.book.key, 'betfair_es');
+  assert.equal(link.book.exchange, true);
+  assert.deepEqual(link.book.m.h2h, { home: { lay: 2.06, size: 151, back: 1.93 }, draw: { lay: 3.9, size: 79, back: 3.55 } }, 'sin cuota en contra no hay selección');
+  assert.deepEqual(link.book.m['tot:2.5'].under, { lay: 2, size: 59, back: 1.78 });
+  assert.deepEqual(link.book.ids, { h2h: '1.265235089', 'tot:2.5': '1.265235092' });
+  assert.equal(toLinks([{ ...rows[0], prices: {} }], 'laliga', NOW)[0].book, null);
+
+  const intl = { key: 'betfair_ex_eu', title: 'Betfair (internacional)', exchange: true, m: { h2h: { draw: { lay: 4 } } } };
+  const casa = { key: 'sportium', title: 'Sportium', exchange: false, m: { h2h: { draw: { back: 3.6 } } } };
+  const ev = { id: 'x', sport: 'soccer', home: 'Rayo Vallecano', away: 'Valencia', start: '2026-11-21T15:15:00Z', markets: { h2h: ['home', 'draw', 'away'] }, books: [casa, intl] };
+  const [out] = attachBetfairLinks([ev], [link]).events;
+  assert.deepEqual(out.books.map((b) => b.key), ['sportium', 'betfair_es'], 'fuera Betfair internacional');
+  const api = { ...ev, books: [casa, { key: 'betfair_es', exchange: true, m: {} }] };
+  assert.equal(attachBetfairLinks([api], [link]).events[0].books[1].m.h2h, undefined, 'manda la API oficial');
 });
 
 test('betfairlinks: cada partido recibe su mercado aunque los nombres cambien', () => {
