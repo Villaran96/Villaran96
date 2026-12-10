@@ -28,7 +28,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(d); });
 });
 await new Promise(r => server.listen(0, r));
-const URLBASE = `http://127.0.0.1:${server.address().port}/escena/index.html?proyecto=${encodeURIComponent(proyecto)}&estilo=${estilo}&escala=${escala}`;
+const escena = JSON.parse(fs.readFileSync(path.join(RAIZ, proyecto, 'guion.json'))).escena || 'main';
+const URLBASE = `http://127.0.0.1:${server.address().port}/escena/index.html?proyecto=${encodeURIComponent(proyecto)}&estilo=${estilo}&escala=${escala}&escena=${escena}`;
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function nuevaPagina() {

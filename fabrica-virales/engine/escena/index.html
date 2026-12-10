@@ -36,6 +36,6 @@
 <div id="marca"></div>
 <div id="subs"></div>
 <div id="negro"></div>
-<script type="module" src="./main.js"></script>
+<script type="module">const e = new URLSearchParams(location.search).get("escena") || "main"; import(`./${e}.js`);</script>
 </body>
 </html>

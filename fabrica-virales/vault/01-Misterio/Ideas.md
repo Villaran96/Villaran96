@@ -3,7 +3,7 @@
 - [x] [[Guiones/misterio-001|No contestes si te llaman en el bosque]]
 - [ ] Si a las 3:33 alguien llama a tu puerta tres veces, no abras.
 - [ ] Te despiertas y tu reflejo en el espejo parpadea después que tú.
-- [ ] El ascensor se para en un piso que no existe.
+- [x] [[Guiones/misterio-002|El ascensor se para en un piso que no existe]]
 - [ ] Recibes un audio de tu propio número.
 - [ ] En la carretera, de noche, alguien hace autoestop… y vuelves a verle 10 km después.
 - [ ] Parálisis del sueño: no puedes moverte y algo se sienta a los pies de tu cama.

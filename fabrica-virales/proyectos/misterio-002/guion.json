@@ -1,0 +1,29 @@
+{
+  "id": "misterio-002",
+  "titulo": "El piso que no existe",
+  "nicho": "misterio",
+  "escena": "ascensor",
+  "voz": "narrador_es",
+  "cuenta": "@NOCHESINLUZ",
+  "lineas": [
+    {"id": 1,  "texto": "Si alguna vez el ascensor se para en una planta que no existe...", "pausa": 0.15, "emocion": 0.6},
+    {"id": 2,  "texto": "no salgas.", "pausa": 0.7, "emocion": 0.8},
+    {"id": 3,  "texto": "Son las tres de la mañana. Vuelves a casa.", "pausa": 0.3, "emocion": 0.5},
+    {"id": 4,  "texto": "Pulsas el botón del séptimo.", "pausa": 0.3, "emocion": 0.5},
+    {"id": 5,  "texto": "Pero el ascensor no sube.", "pausa": 0.2, "emocion": 0.6},
+    {"id": 6,  "texto": "Baja.", "pausa": 0.5, "emocion": 0.7},
+    {"id": 7,  "texto": "Menos uno. Menos dos. Menos tres.", "pausa": 0.4, "emocion": 0.6},
+    {"id": 8,  "texto": "Y tu edificio... solo tiene un sótano.", "pausa": 0.7, "emocion": 0.7},
+    {"id": 9,  "texto": "El ascensor se para. Las puertas se abren.", "pausa": 0.4, "emocion": 0.55},
+    {"id": 10, "texto": "Un pasillo larguísimo, a oscuras.", "pausa": 0.3, "emocion": 0.55},
+    {"id": 11, "texto": "Y al fondo, hay alguien. De pie. Mirándote.", "pausa": 0.7, "emocion": 0.7},
+    {"id": 12, "texto": "Pulsas el botón de cerrar. Una vez. Dos. Tres.", "pausa": 0.3, "emocion": 0.75},
+    {"id": 13, "texto": "Las puertas se cierran, por fin.", "pausa": 0.3, "emocion": 0.55},
+    {"id": 14, "texto": "El ascensor sube. Respiras.", "pausa": 0.6, "emocion": 0.5},
+    {"id": 15, "texto": "Planta siete. Las puertas se abren...", "pausa": 0.5, "emocion": 0.55},
+    {"id": 16, "texto": "y es el mismo pasillo.", "pausa": 0.7, "emocion": 0.7},
+    {"id": 17, "texto": "Pero esta vez, está justo delante de ti.", "pausa": 0.45, "emocion": 0.75},
+    {"id": 18, "texto": "Ya estás en casa.", "pausa": 1.1, "emocion": 0.9, "efecto": "demonio"},
+    {"id": 19, "texto": "Por eso, si alguna vez el ascensor se para en una planta que no existe...", "pausa": 0.2, "emocion": 0.6}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "nombre": "Narrador ES",
+  "descripcion": "Hombre adulto, castellano de España, voz grave, clara y pausada. Narrador de terror en segunda persona.",
+  "motor": "chatterbox-multilingual",
+  "idioma": "es",
+  "referencia": "ref.wav",
+  "cfg_weight": 0.5,
+  "temperatura": 0.7,
+  "semitonos": 0,
+  "velocidad": 0.97,
+  "limpio": true,
+  "semilla_base": 2026,
+  "candidatos": 3,
+  "atribucion": "Referencia derivada (timbre modificado) de la voz Piper es_ES-sharvard-medium (hablante M), corpus Sharvard, University of Edinburgh, CC-BY 3.0."
+}

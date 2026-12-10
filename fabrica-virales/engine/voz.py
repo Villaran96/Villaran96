@@ -41,9 +41,14 @@ def crear_referencia(cfg, carpeta):
 def procesar(entrada, salida, cfg, efecto=None):
     semis = cfg["semitonos"]
     pitch = 2 ** (semis / 12)
-    cadena = [f"rubberband=pitch={pitch:.4f}:tempo={cfg['velocidad']}:formant=preserved",
-              "highpass=f=70", "equalizer=f=180:t=q:w=1:g=3", "equalizer=f=3500:t=q:w=1.5:g=2",
-              "acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2"]
+    if cfg.get("limpio"):  # cadena mínima: voz clara y nítida, sin cambiar el tono
+        cadena = ([f"rubberband=tempo={cfg['velocidad']}"] if cfg["velocidad"] != 1 else []) + [
+                  "highpass=f=75", "equalizer=f=220:t=q:w=1.2:g=1.5", "equalizer=f=4200:t=q:w=1.5:g=2.5",
+                  "deesser=i=0.35", "acompressor=threshold=-18dB:ratio=2.5:attack=8:release=150:makeup=1.5"]
+    else:
+        cadena = [f"rubberband=pitch={pitch:.4f}:tempo={cfg['velocidad']}:formant=preserved",
+                  "highpass=f=70", "equalizer=f=180:t=q:w=1:g=3", "equalizer=f=3500:t=q:w=1.5:g=2",
+                  "acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2"]
     if efecto == "lejano":
         cadena += ["highpass=f=350", "lowpass=f=3000", "aecho=0.8:0.7:120|260:0.35|0.25", "volume=0.85"]
     if efecto == "demonio":
@@ -98,19 +103,28 @@ def main(proyecto):
         final = os.path.join(build, f"{ln['id']:02d}.wav")
         if not os.path.exists(final):
             mejor = (-1, None)
-            for intento in range(4):
+            n_cand = cfg.get("candidatos", 1)
+            buenos = 0
+            for intento in range(4 + n_cand):
                 semilla = cfg["semilla_base"] + ln["id"] * 10 + intento
                 random.seed(semilla); np.random.seed(semilla); torch.manual_seed(semilla)
                 w = tts.generate(ln["texto"], language_id="es", audio_prompt_path=ref,
                                  exaggeration=ln.get("emocion", 0.5), cfg_weight=cfg["cfg_weight"],
                                  temperature=cfg["temperatura"])
                 y = w.squeeze(0).numpy()
-                segs, _ = wm.transcribe(librosa.resample(y, orig_sr=tts.sr, target_sr=16000), language="es")
+                y16 = librosa.resample(y, orig_sr=tts.sr, target_sr=16000)
+                segs, _ = wm.transcribe(y16, language="es"); segs = list(segs)
                 p = parecido(" ".join(s.text for s in segs), ln["texto"])
-                print(f"línea {ln['id']} intento {intento}: parecido {p:.2f}", flush=True)
-                if p > mejor[0]:
-                    mejor = (p, y)
-                if p >= 0.92:
+                # puntuación: que se entienda (parecido + confianza) y que entone (variación de tono)
+                f0 = librosa.pyin(y16, fmin=60, fmax=300, sr=16000)[0]; f0 = f0[~np.isnan(f0)]
+                ent = float(np.std(12 * np.log2(f0 / np.median(f0)))) if len(f0) > 10 else 0
+                conf = float(np.mean([s.avg_logprob for s in segs])) if segs else -2
+                nota = p * 3 + conf + min(ent, 5) * .15 - (2 if p < .9 else 0)
+                print(f"línea {ln['id']} intento {intento}: parecido {p:.2f} conf {conf:.2f} entonación {ent:.1f} → {nota:.2f}", flush=True)
+                if nota > mejor[0]:
+                    mejor = (nota, y)
+                buenos += p >= .92
+                if buenos >= n_cand:
                     break
             sf.write(crudo, mejor[1], tts.sr)
             procesar(crudo, final, cfg, ln.get("efecto"))
