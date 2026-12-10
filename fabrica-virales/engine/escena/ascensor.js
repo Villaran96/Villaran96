@@ -467,7 +467,7 @@ function camara(t, e) {
     case 'gancho': pos = V(0, 1.63, lerp(-.42, -.12, ease(clamp(u / 5)))); mira = V(0, 1.45, 20); fov = lerp(48, 34, ease(clamp(u / 5))); break;
     case 'cctv': pos = V(-.66, 2.22, .7); mira = V(.25, .75, -.55); fov = 92; cctv = 1; break;
     case 'boton': { const b = botones['7'].g.getWorldPosition(new THREE.Vector3()); pos = b.clone().add(V(-.2, .06, -.24 + .03 * k)); mira = b.clone().add(V(0, -.02, 0)); fov = 34; foco = pos.distanceTo(b); break; }
-    case 'display': pos = V(BX - .14, 1.6, BZ - .3 + .04 * k); mira = V(BX, 1.64, BZ); fov = 34; foco = .3; break;
+    case 'display': pos = V(BX - .1, 1.6, BZ - .3 + .04 * k); mira = V(BX - .005, 1.65, BZ); fov = 34; foco = .3; break;
     case 'puertas': pos = V(0, 1.62, -.32); mira = V(0, 1.38, 3); fov = 52; break;
     case 'pasillo': pos = V(0, 1.62, lerp(-.25, .2, ease(k))); mira = V(0, 1.42, 22); fov = lerp(46, 22, ease(k)); break;
     case 'cerrar': { const b = botones['▶◀'].g.getWorldPosition(new THREE.Vector3()); pos = b.clone().add(V(-.17, .05, -.2)); mira = b.clone(); fov = 34; foco = pos.distanceTo(b); break; }
