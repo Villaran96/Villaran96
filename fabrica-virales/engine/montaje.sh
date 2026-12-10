@@ -10,7 +10,7 @@ case "$NICHO" in misterio) CARPETA="01-Misterio";; psicologia) CARPETA="02-Psico
 DEST="$RAIZ/vault/$CARPETA/Videos"; mkdir -p "$DEST" "$RAIZ/salida"
 OUT="$RAIZ/salida/${ID}_${ESTILO}.mp4"
 ffmpeg -y -loglevel error -i "$P/build/video_${ESTILO}.mp4" -i "$P/build/mezcla.wav" \
-  -map 0:v -map 1:a -c:v libx264 -preset slow -crf 19 -profile:v high -pix_fmt yuv420p -r 30 \
+  -map 0:v -map 1:a -c:v libx264 -preset slow -b:v 12M -maxrate 16M -bufsize 24M -profile:v high -pix_fmt yuv420p -r 30 \
   -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest "$OUT"
 # portada (fotograma del susto) para miniatura
 T=$(python3 -c "import json;T=json.load(open('$P/build/tiempos.json'));l=[x for x in T['lineas'] if x['id']==18][0];print(l['s']+0.6)")
