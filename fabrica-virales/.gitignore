@@ -3,3 +3,4 @@ proyectos/*/build/
 salida/
 vault/*/Videos/*.mp4
 __pycache__/
+proyectos/*/*.log
