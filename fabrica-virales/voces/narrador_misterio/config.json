@@ -1,0 +1,12 @@
+{
+  "nombre": "Narrador Misterio",
+  "descripcion": "Hombre adulto, grave, calmado y cercano. Narrador de historias de terror en segunda persona.",
+  "motor": "chatterbox-multilingual",
+  "idioma": "es",
+  "referencia": "ref.wav",
+  "cfg_weight": 0.35,
+  "temperatura": 0.75,
+  "semitonos": -2.0,
+  "velocidad": 0.94,
+  "semilla_base": 1312
+}

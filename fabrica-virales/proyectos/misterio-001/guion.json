@@ -1,0 +1,28 @@
+{
+  "id": "misterio-001",
+  "titulo": "No contestes si te llaman en el bosque",
+  "nicho": "misterio",
+  "voz": "narrador_misterio",
+  "cuenta": "@NOCHESINLUZ",
+  "lineas": [
+    {"id": 1,  "texto": "Si alguna vez te pierdes en un bosque de noche...", "pausa": 0.15, "emocion": 0.55},
+    {"id": 2,  "texto": "y escuchas tu nombre...", "pausa": 0.15, "emocion": 0.6},
+    {"id": 3,  "texto": "no contestes.", "pausa": 0.7, "emocion": 0.75},
+    {"id": 4,  "texto": "Vas caminando con la linterna.", "pausa": 0.15, "emocion": 0.45},
+    {"id": 5,  "texto": "El móvil, sin cobertura.", "pausa": 0.15, "emocion": 0.45},
+    {"id": 6,  "texto": "Solo se oyen tus pasos.", "pausa": 0.5, "emocion": 0.5},
+    {"id": 7,  "texto": "Y de repente, alguien te llama.", "pausa": 0.3, "emocion": 0.65},
+    {"id": 8,  "texto": "Con la voz de tu madre.", "pausa": 0.5, "emocion": 0.6},
+    {"id": 9,  "texto": "Cariño... ven aquí. Estoy aquí.", "pausa": 0.6, "emocion": 0.4, "efecto": "lejano"},
+    {"id": 10, "texto": "Das un paso hacia la voz...", "pausa": 0.15, "emocion": 0.5},
+    {"id": 11, "texto": "pero entonces te acuerdas.", "pausa": 0.4, "emocion": 0.6},
+    {"id": 12, "texto": "Tu madre está en casa. Durmiendo.", "pausa": 0.7, "emocion": 0.7},
+    {"id": 13, "texto": "Apagas la linterna.", "pausa": 0.3, "emocion": 0.5},
+    {"id": 14, "texto": "Y la voz se calla.", "pausa": 0.8, "emocion": 0.55},
+    {"id": 15, "texto": "Silencio.", "pausa": 0.9, "emocion": 0.4},
+    {"id": 16, "texto": "Hasta que notas una respiración, justo detrás de tu oreja.", "pausa": 0.35, "emocion": 0.65},
+    {"id": 17, "texto": "Y una voz, que ya no es la de tu madre, te susurra:", "pausa": 0.45, "emocion": 0.6},
+    {"id": 18, "texto": "Te estaba esperando.", "pausa": 1.1, "emocion": 0.9, "efecto": "demonio"},
+    {"id": 19, "texto": "Por eso, si alguna vez te pierdes en un bosque de noche...", "pausa": 0.2, "emocion": 0.55}
+  ]
+}

@@ -1,0 +1,5 @@
+engine/node_modules/
+proyectos/*/build/
+salida/
+vault/*/Videos/*.mp4
+__pycache__/
