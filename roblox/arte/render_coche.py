@@ -1,4 +1,4 @@
-"""Imagenes de revision del coche. Uso: python render_coche.py [serie|a|b|perfil|capo|variantes|detras|bajos ...] [muestras=N] [salida=DIR]"""
+"""Imagenes de revision del coche. Uso: python render_coche.py [serie|a|b|perfil|capo|variantes|detras|bajos ...] [muestras=N] [tam=PORCENTAJE] [salida=DIR]"""
 import math
 import sys
 
@@ -10,12 +10,19 @@ import motor as M
 import render as R
 
 
+TAM = int(R.OPC.get("tam", 100))
+
+
+def disparar(nom, w, h):
+    bpy.context.scene.render.resolution_percentage = TAM
+    R.disparar(nom, w, h)
+
+
 def escena(eleccion=None, abierto=0.0, angulo=4.0, motor=True, completo=False):
     objs = C.construir()
     ps = [(objs[n].data, objs[n], m) for n, m in C.montaje(objs, eleccion, 0, abierto, angulo)]
     alto = C.MOTOR + C.Z * C.sube("carroceria", eleccion)
     if motor:
-        M.bpy.ops.wm  # el motor se construye en la misma escena, sin limpiar
         nombres = {}
         for base, nom, pos, giro in (M.montaje() if completo else [("carrera", "motor_carrera", Vector((0, 0, 0)), 0)]):
             if nom not in nombres:
@@ -38,14 +45,15 @@ def escena(eleccion=None, abierto=0.0, angulo=4.0, motor=True, completo=False):
 
 def foto(nom, az, el, dist, mira=(0, 0, 8.2), lente=60, w=1280, h=800, orto=None, k=3.2, **kw):
     escena(**kw)
-    R.suelo(0)
+    if el > 0:
+        R.suelo(0)
     # el coche mira a -X: principal delante a la izquierda
     c = (0, 0, 8)
     R.luz((-9 * k, -8 * k, 11 * k), c, 7 * k, 1000 * k * k, (1, 0.96, 0.9))
     R.luz((6 * k, -10 * k, 5 * k), c, 7 * k, 420 * k * k, (0.85, 0.93, 1))
     R.luz((6 * k, 10 * k, 9 * k), c, 5 * k, 700 * k * k, (1, 0.93, 0.85))
     R.camara(mira, az, el, dist, lente, orto)
-    R.disparar(nom, w, h)
+    disparar(nom, w, h)
 
 
 def todas(v):
@@ -92,7 +100,7 @@ def variantes():
     R.luz((12, -10, 2), (0, 0, 0), 9, 1100, (0.88, 0.94, 1))
     W, H = 6 * CW + SEPB + 0.6, 4 * CH + 0.4
     R.camara((0, 0, -0.1), 0, 0, 25, orto=max(W, H))
-    R.disparar("coche_variantes", 1600, int(1600 * H / W))
+    disparar("coche_variantes", 1600, int(1600 * H / W))
 
 
 VISTAS = {   # el coche mira a -X: azimut -50 = delante a la izquierda
@@ -100,9 +108,10 @@ VISTAS = {   # el coche mira a -X: azimut -50 = delante a la izquierda
     "a": lambda: foto("coche_todo_a", -52, 14, 82, (0, 0, 8.8), eleccion=todas("a"), angulo=12),
     "b": lambda: foto("coche_todo_b", -52, 14, 78, eleccion=todas("b")),
     "perfil": lambda: foto("coche_perfil", 0, 3, 90, (0, 0, 9.2), orto=44, w=1400, h=700),
-    "capo": lambda: foto("coche_capo_abierto", -48, 26, 52, (-9.5, 0, 9.5), abierto=60, completo=True),
+    "capo": lambda: foto("coche_capo_abierto", -46, 28, 40, (-11, 0, 9.5), abierto=60, completo=True),
     "detras": lambda: foto("coche_detras", 52, 20, 78),
-    "bajos": lambda: foto("coche_bajos_a", -40, -14, 78, (0, 0, 6), eleccion=todas("a")),
+    "cerca": lambda: foto("coche_capo_cerrado", -40, 30, 40, (-11, 0, 9)),
+    "bajos": lambda: foto("coche_bajos_a", -40, -20, 82, (0, 0, 6), eleccion=todas("a")),
     "variantes": variantes,
 }
 

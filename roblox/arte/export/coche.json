@@ -2,7 +2,7 @@
  "unidades": "metros; Y arriba, el coche mira hacia +Z y su izquierda es +X. Los ejes y studs de Roblox, en la clave 'roblox'",
  "origen": "suelo, centro entre ejes, con neumaticos y suspension de serie",
  "medidas": {
-  "largo": 3.99,
+  "largo": 4.04,
   "batalla": 2.5,
   "via": 1.56,
   "radio_rueda": {
@@ -26,7 +26,7 @@
  "motor_carrera": {
   "posicion": [
    0.0,
-   0.56,
+   0.62,
    1.15
   ],
   "escala": 0.1,
@@ -80,7 +80,7 @@
    "hueco": null,
    "variante": null,
    "pieza": null,
-   "triangulos": 3112,
+   "triangulos": 3284,
    "dimensiones": [
     2.06,
     1.5839,
@@ -122,7 +122,7 @@
    "pieza": null,
    "triangulos": 480,
    "dimensiones": [
-    1.72,
+    1.7175,
     1.25,
     3.81
    ],
@@ -280,15 +280,15 @@
    "hueco": "capo",
    "variante": "serie",
    "pieza": "serie",
-   "triangulos": 640,
+   "triangulos": 608,
    "dimensiones": [
     1.2,
-    0.2118,
+    0.2164,
     1.2656
    ],
    "centro_malla": [
     -0.0,
-    -0.0311,
+    -0.0288,
     0.6172
    ],
    "montaje": [
@@ -363,12 +363,12 @@
    "triangulos": 428,
    "dimensiones": [
     1.2,
-    0.2646,
+    0.2796,
     1.3056
    ],
    "centro_malla": [
     -0.0,
-    -0.0328,
+    -0.0253,
     0.6372
    ],
    "montaje": [
@@ -720,7 +720,7 @@
    "hueco": "bajos",
    "variante": "a",
    "pieza": "planos",
-   "triangulos": 504,
+   "triangulos": 544,
    "dimensiones": [
     1.26,
     0.183,
@@ -1605,7 +1605,7 @@
   "motor": {
    "posicion": [
     -11.5,
-    5.6,
+    6.2,
     0.0
    ],
    "giro_y": 0.0,
@@ -1654,7 +1654,7 @@
     "hueco": null,
     "variante": null,
     "pieza": null,
-    "triangulos": 3112,
+    "triangulos": 3284,
     "dimensiones": [
      39.32,
      15.8391,
@@ -1699,7 +1699,7 @@
     "dimensiones": [
      38.1,
      12.5,
-     17.2
+     17.1752
     ],
     "centro_malla": [
      0.05,
@@ -1859,15 +1859,15 @@
     "hueco": "capo",
     "variante": "serie",
     "pieza": "serie",
-    "triangulos": 544,
+    "triangulos": 512,
     "dimensiones": [
      12.6559,
-     2.1176,
+     2.1636,
      12.0
     ],
     "centro_malla": [
      -6.1721,
-     -0.3112,
+     -0.2882,
      0.0
     ],
     "montaje": [
@@ -2026,12 +2026,12 @@
     "triangulos": 324,
     "dimensiones": [
      13.0559,
-     2.4828,
+     2.5992,
      12.0
     ],
     "centro_malla": [
      -6.3721,
-     -0.4098,
+     -0.3516,
      0.0
     ],
     "montaje": [
@@ -2067,12 +2067,12 @@
     "triangulos": 104,
     "dimensiones": [
      12.8,
-     2.6456,
+     2.7956,
      12.0
     ],
     "centro_malla": [
      -6.5,
-     -0.3284,
+     -0.2534,
      0.0
     ],
     "montaje": [
@@ -2433,7 +2433,7 @@
     "hueco": "bajos",
     "variante": "a",
     "pieza": "planos",
-    "triangulos": 504,
+    "triangulos": 544,
     "dimensiones": [
      38.2,
      1.83,

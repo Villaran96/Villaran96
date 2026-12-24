@@ -64,7 +64,7 @@ RADIO = {"serie": 35.0, "a": 38.0, "b": 34.0}   # radio de rueda
 ALTURA = {"serie": 0.0, "a": 6.0, "b": -4.0}    # lo que la suspension sube o baja la carroceria
 Y_RUEDA = 78.0                                  # centro de la rueda
 Z_EJE = RADIO["serie"]
-MOTOR = Vector((-115.0, 0.0, 56.0))             # origen del motor (eje del ciguenal) dentro del coche
+MOTOR = Vector((-115.0, 0.0, 62.0))             # origen del motor (eje del ciguenal) dentro del coche
 Z_CINTURA = 100.0
 R_ARCO = 47.0
 BISAGRA = Vector((-61.0, 0.0, 99.0))            # capo
@@ -150,7 +150,7 @@ def z_linea(x):
 def afinar(p):
     """Planta algo mas estrecha en las puntas y costados inclinados por arriba."""
     k = max(0.0, (-140 - p.x) / 50) * 7 + max(0.0, (p.x - 150) / 45) * 4
-    k += max(0.0, (p.z - 72) / 28) * 3
+    k += (p.z - 44) / 56 * 3                      # lineal: el costado queda plano
     s = 1 if p.y > 0 else -1
     return Vector((p.x, p.y - s * k * min(1.0, abs(p.y) / 86), p.z))
 
@@ -173,10 +173,13 @@ def carroceria(v=None):
             lado(b, f + list(reversed(g)), min(s * 78, s * 92), max(s * 78, s * 92), "grafito", 1.4)
         b.entre((-72, s * 64, 36), (72, s * 88.5, 45), "grafito", 1.6)
         # puerta: juntas y tirador
+        t = Pz()
         for x in (-52, 40):
-            b.entre((x - 0.5, s * 82, 47), (x + 0.5, s * 86.2, 72), "negro", 0)
-            b.entre((x - 0.5, s * 80, 72), (x + 0.5, s * 84.6, 97), "negro", 0)
-        b.entre((-52, s * 84, 46.5), (40, s * 86.2, 47.5), "negro", 0)
+            t.entre((x - 0.5, s * 84, 47), (x + 0.5, s * 86.25, 97), "negro", 0)
+        t.entre((-52, s * 84, 46.5), (40, s * 86.25, 47.5), "negro", 0)
+        for p in t.bm.verts:
+            p.co = afinar(p.co)
+        b.sumar(t)
         b.entre((20, s * 82, 84), (34, s * 86.8, 87.5), "grafito", 0.7)
         # retrovisor
         b.entre((-47, s * 78, 103), (-43, s * 93, 106), "grafito", 0)
@@ -193,12 +196,18 @@ def carroceria(v=None):
         b.entre((66, s * 60, 66), (182, s * 63, 98.6), "grafito", 0)
         b.entre((100, s * 40, 66), (150, s * 62, 89), "grafito", 2)              # torre trasera
         # vano motor: pared interior y torre de suspension
-        b.entre((-176, s * 40, 58), (-62, s * 42, 88), "grafito", 0)
-        b.entre((-176, s * 40, 86), (-62, s * 64, 89), "grafito", 0)
+        b.entre((-176, s * 40, 58), (-62, s * 42, 88), "acero_osc", 0)
+        b.entre((-176, s * 40, 86), (-62, s * 64, 89), "acero_osc", 0)
         b.tornillo((-125, s * 47, 89), Z, 2.0, 1.6)
         b.tornillo((-137, s * 47, 89), Z, 1.2, 1.1)
         b.tornillo((-113, s * 47, 89), Z, 1.2, 1.1)
     b.entre((-64, -62, 44), (-61.5, 62, 97), "acero_osc", 0)                       # cortafuegos
+    b.entre((-104, 26.5, 62), (-80, 39.5, 85), "negro", 1.2)                       # bateria
+    for x, m in ((-99, "naranja"), (-85, "acero")):
+        b.cil((x, 33, 84.5), (x, 33, 87.5), 1.6, m, 6)
+    b.entre((-152, 27, 66), (-130, 39.5, 84), "crema", 2)                          # deposito de expansion
+    b.torno([(3.2, 0), (3.2, 2.2), (0, 2.2)], "negro", Z, (-141, 33, 84), 6)
+    b.torno([(5.4, 0), (5.4, 1.4), (3.4, 2.4), (0, 2.4)], "naranja", -Y, (168, -83.4, 84), 6)   # tapon de gasolina
     # morro
     b.entre((-187, -80, 54), (-178, 80, 92), "pintura", 2)
     antifaz(b)
@@ -215,10 +224,11 @@ def antifaz(b):
     """Banda oscura de extremos en punta con dos faros hexagonales y tres bocas hexagonales."""
     pts = [(-79, 76), (-70, 91.5), (70, 91.5), (79, 76), (70, 62), (-70, 62)]
     b.prisma(pts, -191, -185, "grafito", 1.2)
-    for y in (-20, 0, 20):
-        b.torno([(10.6, 0), (10.6, 2.2), (8.4, 2.2), (7.6, 0.2)], "aluminio", -X, (-190.4, y, 76.6), 6, aro=True, fase=0)
-        b.torno([(8.4, 0), (8.4, 0.4)], "negro", -X, (-190.8, y, 76.6), 6, fase=0)
-        b.entre((-192, y - 7, 76), (-191, y + 7, 77.2), "aluminio", 0)
+    for y in (-23, 0, 23):
+        b.torno([(10, 0), (10, 2.2), (8.0, 2.2), (7.4, 0.2)], "aluminio", -X, (-190.4, y, 76.6), 6, aro=True, fase=0)
+        b.torno([(8.0, 0), (8.0, 0.4)], "negro", -X, (-190.8, y, 76.6), 6, fase=0)
+        for dz in (-2.6, 2.6):
+            b.entre((-192, y - 6.5, 76 + dz), (-191, y + 6.5, 77.2 + dz), "aluminio", 0)
     for s in (-1, 1):
         b.torno([(14, 0), (14, 3.2), (11.4, 3.6), (10.6, 1.6)], "crema", -X, (-190, s * 53, 76.6), 6, aro=True, fase=0)
 
@@ -280,9 +290,9 @@ def chasis(b):
         b.entre((-178, s * 27, 38), (184, s * 33, 46), "acero_osc", 0)
     for x in (-172, -72, 60, 176):
         b.entre((x - 3, -33, 39), (x + 3, 33, 45), "acero_osc", 0)
-    b.torno([(13.5, 0), (13.5, 4), (8, 20)], "aluminio", X, (-84.5, 0, 56), 12)   # campana de la caja de cambios
+    b.torno([(13.5, 0), (13.5, 4), (8, 20)], "aluminio", X, (-84.5, 0, MOTOR.z), 12)   # campana de la caja de cambios
     b.cil((-62, 0, 42), (111, 0, 36), 2.6, "acero", 8)                             # transmision
-    b.tubo([(-82, 15.6, 51), (-60, 20, 40), (100, 20, 40), (120, 44, 47), (199, 44, 47)], 3.0, "hierro", 8, boca=True)
+    b.tubo([(-82, 15.6, 57), (-60, 20, 40), (100, 20, 40), (120, 44, 47), (199, 44, 47)], 3.0, "hierro", 8, boca=True)
     b.entre((-8, 16, 34), (52, 26, 43), "hierro", 2)
     b.torno([(6, -7), (8, -4), (8, 4), (6, 7)], "acero_osc", Y, (-EJE_X, 0, Z_EJE), 8)
 
@@ -297,7 +307,7 @@ def z_capo(x, y, extra=0.0):
 def capo(v):
     b = Pz()
     col = VAR[v][0]
-    ex = 3.0 if v == "b" else 0.0
+    ex = 4.5 if v == "b" else 0.0
     if v == "b":         # liso: abombado, sin una sola abertura
         xs, ys = [-190, -183, -174, -140, -100, -62], [-60, -45, -22, 0, 22, 45, 60]
         rejilla(b, xs, ys, lambda x, y: z_capo(x, y, ex), 2.2, "pintura", mat_bajo="grafito")
@@ -307,14 +317,13 @@ def capo(v):
         xs, ys = [-186, -181, -172, -149, -82, -62], [-60, -42, -17, 17, 42, 60]
         rejilla(b, xs, ys, z_capo, 2.2, "pintura", [(3, 2)] if v == "serie" else [(3, 1), (3, 3)], "grafito")
     if v == "serie":     # ventana por la que asoman las levas
-        z = z_capo(-115, 0)
+        za, zb = z_capo(-151, 0) + 0.9, z_capo(-80, 0) + 0.9          # el marco sigue la pendiente
         for s in (-1, 1):
-            b.entre((-153, s * 16, z - 5), (-78, s * 21, z + 2.6), "grafito", 1.2)
-        b.entre((-154, -21, z - 5.5), (-148, 21, z + 2.4), "grafito", 1.2)
-        b.entre((-83, -21, z - 4), (-77, 21, z + 2.8), "grafito", 1.2)
-        for x in (-150, -81):
+            lado(b, [(-154, za - 6), (-154, za), (-77, zb), (-77, zb - 6)], min(s * 16, s * 21), max(s * 16, s * 21), "grafito", 1.0)
+        for x, z in ((-151, za), (-80, zb)):
+            b.entre((x - 3, -20, z - 6), (x + 3, 20, z + 0.3), "grafito", 1.0)
             for s in (-1, 1):
-                b.tornillo((x, s * 18.5, z + 2.4), Z, 1.5, 1.1)
+                b.tornillo((x, s * 18.5, z), Z, 1.5, 1.1)
     if v == "a":         # dos baterias de lamas levantadas y un lomo central
         for s in (-1, 1):
             for k in range(5):
@@ -324,7 +333,7 @@ def capo(v):
                 za, zb = z_capo(-150, y), z_capo(-76, y)
                 lado(b, [(-151, za - 2), (-151, za + 2), (-138, z_capo(-138, y) + 8), (-76, zb + 8), (-73, zb - 2)],
                      s * y - 0.9, s * y + 0.9, "azul_osc", 0.4)
-        lado(b, [(-170, 97), (-158, 106), (-74, 112), (-66, 104)], -10, 10, "pintura", 2)
+        lado(b, [(-170, 97), (-158, 107.5), (-74, 112), (-66, 104)], -13.5, 13.5, "pintura", 2)
     for s in (-1, 1):    # cierres y bisagras
         b.entre((-181, s * 40, z_capo(-176, 40) - 3), (-171, s * 46, z_capo(-171, 43, ex) + 1.6), "grafito", 0.8)
         b.tornillo((-176, s * 43, z_capo(-173, 43, ex) + 1.2), Z, 2.0, 1.4)
@@ -421,11 +430,13 @@ def bajos(v):
     b = Pz()
     c, c2 = VAR[v]
     if v == "a":         # fondo plano y difusor
-        pts = [(-184, -60), (-172, -60), (-166, -40), (-84, -40), (-76, -62), (76, -62), (84, -40), (112, -40)]
+        pts = [(-184, -60), (-172, -60), (-166, -40), (-84, -40), (-76, -62), (76, -62), (84, -40), (107, -40)]
         planta(b, pts + [(x, -y) for x, y in reversed(pts)], 21, 23, c, 0.5)
-        rejilla(b, [110, 150, 192], [-40, 40], lambda x, y: 23 + 14 * ((x - 110) / 82) ** 1.3, 1.6, c)
+        # registro abierto bajo el diferencial, que con suspension alta queda por debajo de la chapa
+        rejilla(b, [106, 140, 165, 192], [-40, -19, 19, 40], lambda x, y: 23 + 14 * ((x - 106) / 86) ** 1.3, 1.6, c, [(0, 1)])
         for y in (-40, -20, 0, 20, 40):
-            lado(b, [(112, 23), (150, 27.5), (196, 38), (198, 24), (150, 20)], y - 0.8, y + 0.8, c2)
+            x0 = 112 if abs(y) == 40 else 142
+            lado(b, [(x0, 23 if x0 < 140 else 26), (150, 27.5), (196, 38), (198, 24), (x0 + 6, 20)], y - 0.8, y + 0.8, c2)
         for s in (-1, 1):
             b.entre((-74, s * 60, 21), (74, s * 63, 34), c2, 0.8)
             for x in (-60, 0, 60):
@@ -816,7 +827,7 @@ def exportar(objs):
     doc = {
         "unidades": "metros; Y arriba, el coche mira hacia +Z y su izquierda es +X. Los ejes y studs de Roblox, en la clave 'roblox'",
         "origen": "suelo, centro entre ejes, con neumaticos y suspension de serie",
-        "medidas": {"largo": 3.99, "batalla": 2 * EJE_X / 100, "via": 2 * Y_RUEDA / 100,
+        "medidas": {"largo": 4.04, "batalla": 2 * EJE_X / 100, "via": 2 * Y_RUEDA / 100,
                     "radio_rueda": {n: r / 100 for n, r in RADIO.items()}},
         "alturas": alturas(0.01),
         "motor_carrera": {"posicion": web(MOTOR * 0.01), "escala": 0.1, "giro_y": 90.0, "sube_con": EN_CUERPO,

@@ -1,6 +1,6 @@
 # Arte: motor de museo
 
-Fecha: 2026-12-24. Alcance: estilo y motor del prototipo. Coche, taller y montaña, pendientes.
+Fecha: 2026-12-24. Alcance: estilo, motor y coche del prototipo. Taller y montaña, pendientes.
 Nada de esto se ha visto aún en Roblox Studio: las imágenes son renders de Blender.
 
 ## La idea
@@ -54,6 +54,32 @@ Azul y amarillo se distinguen también con los daltonismos más comunes. El colo
 **No se hace:** óxido o suciedad pintados, logotipos o marcas reales, cromados en todo, neones,
 transparencias para enseñar el interior, ni color de variante en la pieza de serie.
 
+## Coche
+
+Todoterreno corto de caja abierta, de diseño propio. Se reconoce por tres cosas: **antifaz** oscuro
+con faros y bocas hexagonales (la forma del tornillo), **luneta inclinada hacia delante** con tirantes
+hasta la caja, y **ventana en el capó** por la que asoman las levas. Pintura verde agua `#2FA590`,
+techo crema. Sin choques ni piezas que se rompan: no hay versión dañada.
+
+| Hueco | Serie | A | B |
+|---|---|---|---|
+| Neumáticos | Mixtos, seis radios | Tacos salientes, aro atornillado | Lisos y anchos, llanta grande de diez radios |
+| Suspensión | Muelle medio | Larga, brazos arqueados, depósito | Corta, muelle grueso, brazo de chapa |
+| Diferencial | Jaula abierta con satélites | Paquete de discos | Carrete macizo con collar |
+| Grupo final | Corona y piñón medios | Corona grande, piñón pequeño | Corona pequeña, piñón grande |
+| Alerón | Labio bajo | Doble plano sobre torres | Solo tapas en los anclajes |
+| Splitter | Paragolpes normal | Labio largo con derivas | Defensa corta de tubo |
+| Capó | Ventana central | Lamas levantadas y lomo | Liso y abombado |
+| Bajos | No hay: se ve el chasis | Fondo plano y difusor | Chapa doblada y estribos de tubo |
+
+Triángulos con ruedas y sin motor: serie 13.376, todo A 15.436, todo B 13.984. Cristales opacos con el
+reflejo pintado: no hay interior que modelar ni transparencias que pagar en móvil.
+
+`roblox/arte/coche.py` lo genera y `render_coche.py` hace las imágenes. `export/coche.json` guarda dos juegos
+de medidas: el principal es el de la web (metros, mira a +Z); Studio usa la clave `roblox` (studs, ejes del motor).
+En Studio, importar `coche.fbx` igual que el motor; `coche_carroceria` debe medir **39,32 × 15,84 × 20,6**.
+Las mallas `_pintura` y `_cristal` llegan blancas: su color lo pone `MeshPart.Color`.
+
 ## Iluminación del motor
 
 Una luz cálida arriba a la izquierda, un relleno frío a la derecha y un contraluz cálido detrás.
@@ -105,4 +131,5 @@ Escala: 1 stud = 10 cm, casi tres veces el tamaño real, para ver bien piezas pe
 |---|---|---|---|
 | Motor: 39 mallas y 3 paletas | Hecho por código en este repositorio | Propia | Listo, sin subir a Roblox |
 | Sonidos de motor, encaje y petardeo | Por decidir | Por comprobar | Pendiente |
-| Coche, taller, montaña, icono | Por hacer | Propia | Pendiente |
+| Coche: 33 mallas y 3 paletas | Hecho por código en este repositorio | Propia | Listo, sin subir a Roblox |
+| Taller, montaña, icono | Por hacer | Propia | Pendiente |
