@@ -46,8 +46,8 @@ Por eso reglas y datos van en módulos puros, sin API de Roblox.
 | Minuto 5 | En La Cresta la trasera flota. Se abre el túnel de viento |
 
 **El Escalón:** rampa firme del 40 %, 70 m, tras una horquilla de 8 m/s. Necesita 4.500 N. Con
-la bujía rota (par × 0,70) hay 3.950 N como máximo; reparado, 5.070 N desde 2.000 rpm. El
-agarre permite 6.800 N. Tras tres fallos ya reparado, se señala el rodeo.
+la bujía rota (par × 0,70) hay 4.130 N como máximo; reparado, 5.300 N desde 2.000 rpm. El
+agarre permite 8.800 N. Tras tres fallos ya reparado, se señala el rodeo.
 
 ## Modelo de piezas
 
@@ -58,41 +58,44 @@ cambian gratis y **valen para los dos coches**; cada coche guarda su propio mont
 neutro. Sobre la diferencia con la serie, cada grado suma un 25 % al beneficio y quita un 20 %
 a la contrapartida. Lo neutro no cambia; si no hay beneficio puro, da un 1 % de par.
 
+**Mandan los módulos** de `src/shared/config` (`Piezas`, `Terrenos`, `Pistas`, `Modelo`). Estas
+tablas son su copia legible, con los valores ya equilibrados por simulación.
+
 ### Prototipo: 18 huecos
 
 **Motor (10), y transmisión y rodadura (4)**
 
 | Hueco | Variante A | Variante B | Se nota en |
 |---|---|---|---|
-| Cigüeñal | Largo: cilindrada × 1,10; corte × 0,92 | Corto: × 0,93; × 1,08 | Empuje o estirada |
-| Pistones | Alta compresión: 11,0; calor × 1,12 | Baja: 8,5 (serie 9,5) | Fuerza o aguante |
-| Culata | Grande: flujo × 1,15; pico +200; caída +0,12 | Fina: × 0,92; caída −0,05 | Aire arriba o respuesta abajo |
-| Levas | De par: pico −500; caída −0,10 | De alta: +900; +0,20 | Trepa o «despierta» arriba |
-| Volante motor | Ligero: inercia 0,07; −5 kg; patina × 1,3 | Pesado: 0,20; +7 kg (serie 0,12) | Sube vivo o guarda impulso |
-| Admisión | Larga: pico −300; par × 1,03; flujo × 0,97 | Corta: +300; × 1,08; caída +0,08 | Salida de curva o velocidad |
-| Filtro | Directo: flujo × 1,06; pierde 20 % de par en barro | Elevado: × 0,97; no pierde; +3 kg (serie pierde 8 %) | Potencia limpia o constante |
-| Bujías | Frías: margen 0,45; par × 0,95 bajo 2.500 rpm | Calientes: 0,10; × 1,03 (serie 0,20) | Aguanta calor o responde abajo |
-| Escape | Libre: flujo × 1,10; pico +200; caída +0,08; −6 kg | De par: × 0,93; −200; −0,05 | Grito y punta, o empuje grave |
-| Radiador | Grande: enfría × 1,35; +9 kg; CdA +0,03 | Compacto: × 0,80; −5 kg | Gas a fondo o ligereza |
-| Neumáticos | Tacos: +16 kg | Blandos: −6 kg | Ver terrenos |
-| Grupo final | Corto: 5,1 | Largo: 3,6 (serie 4,3) | Trepa o corre |
-| Suspensión | Alta: +6 cm; rigidez × 0,80 | Baja: −4 cm; × 1,30 | Pasa surcos, o gira plano y sella el aire |
-| Diferencial | Autoblocante: b 0,5; giro −10 %; +6 kg | Bloqueado: b 1; giro −18 %; +9 kg (serie b 0) | Sale del barro, pero gira peor |
+| Cigüeñal | Largo: cilindrada × 1,09; corte × 0,82; pico −100 | Corto: × 0,96; × 1,04; pico +300 | Empuje o estirada |
+| Pistones | Alta compresión: 10,1; calor × 1,10 | Baja: 9,0; calor × 0,83 (serie 9,5) | Fuerza o aguante |
+| Culata | Grande: flujo × 1,10; pico +150; caída +0,10 | Fina: × 0,88; caída −0,12 | Aire arriba o respuesta abajo |
+| Levas | De par: pico −300; caída −0,10; par × 1,015 | De alta: +350; +0,20 | Trepa o «despierta» arriba |
+| Volante motor | Ligero: inercia 0,09; −5 kg; patina × 1,4 | Pesado: 0,175; +7 kg; patina × 0,55 (serie 0,12) | Sube vivo o tracciona fino |
+| Admisión | Larga: pico −150; par × 1,025; flujo × 0,96 | Corta: +150; × 1,04; caída +0,05 | Salida de curva o velocidad |
+| Filtro | Directo: flujo × 1,08; pierde 12 % de par en barro; −3 kg | Elevado: × 0,96; pierde 4 %; +3 kg (serie pierde 8 %) | Potencia limpia o constante |
+| Bujías | Frías: margen 0,41; par × 0,995, y × 0,97 bajo 2.500 rpm | Calientes: 0,15; × 1,04 (serie 0,20) | Aguanta calor o responde abajo |
+| Escape | Libre: flujo × 1,06; pico +150; caída +0,15; −2 kg | De par: × 0,97; −150; −0,12 | Grito y punta, o empuje grave |
+| Radiador | Grande: enfría × 1,10; +12 kg; CdA +0,045 | Compacto: × 0,84; −14 kg | Gas a fondo o ligereza |
+| Neumáticos | Tacos: +18 kg | Blandos: −3 kg | Ver terrenos |
+| Grupo final | Corto: 4,75 | Largo: 4,25 (serie 4,5) | Trepa o corre |
+| Suspensión | Alta: +6 cm; rigidez × 0,90 | Baja: −2,5 cm; × 1,19 | Pasa surcos, o gira plano y sella el aire |
+| Diferencial | Autoblocante: b 0,3; giro −6 %; +6 kg | Bloqueado: b 1; giro −12 %; +9 kg (serie b 0) | Sale del barro, pero gira peor |
 
 **Aerodinámica (4).** Del. y Tras. son coeficientes de carga; CdA es resistencia. La base,
 sin alerón, es −0,10 / −0,40 / 0,80: a alta velocidad el coche se levanta.
 
 | Pieza | Del. | Tras. | CdA | Peso y refrigeración | Se nota en |
 |---|---|---|---|---|---|
-| **Alerón** bajo (serie), 0–12°, sale a 4° | −10 % de su carga | +0,03 por grado | 0,01 + 0,0003·a² | — | Trasera algo suelta |
-| Alerón alto, 0–20° | −10 % de su carga | +0,06 por grado | 0,03 + 0,0006·a² | +9 kg | Trasera clavada; el morro puede irse |
-| Sin alerón | 0 | 0 | 0 | −3 kg | Más punta; la trasera flota |
-| **Splitter** largo | +0,70 | 0 | +0,06 | +5 kg; −4 cm de altura | Morro que muerde; roza en barro |
-| Defensa corta | −0,05 | 0 | +0,03 | +4 kg; +3 cm; enfría × 1,05 | Pasa surcos |
-| **Capó** con salidas | +0,15 | 0 | +0,04 | Enfría × 1,20; el alerón entra antes en pérdida | Gas a fondo más tiempo |
-| Capó liso | 0 | 0 | −0,04 | −2 kg; enfría × 0,88 | Más punta, más calor |
-| **Bajos** planos | +0,15 | +0,35 | −0,05 | +8 kg; enfría × 0,90; −2 cm | Pegado al suelo; sufre en surcos |
-| Protector de acero | 0 | 0 | 0 | +14 kg; mitad de pérdida al rozar | Barro sin miedo |
+| **Alerón** bajo (serie), 0–12°, sale a 4° | −10 % de su carga | +0,03 por grado | 0,01 + 0,00065·a² | — | Trasera algo suelta |
+| Alerón alto, 0–20° | −10 % de su carga | +0,05 por grado | 0,04 + 0,00095·a² | +13 kg | Trasera clavada; el morro puede irse |
+| Sin alerón | 0 | 0 | 0 | −5 kg | Más punta; la trasera flota |
+| **Splitter** largo | +0,55 | 0 | +0,08 | +10 kg; −2 cm de altura libre | Morro que muerde; roza en barro |
+| Defensa corta | −0,05 | 0 | +0,05 | +14 kg; +1,5 cm; enfría × 1,01 | Pasa surcos |
+| **Capó** con salidas | +0,05 | 0 | +0,07 | Enfría × 1,05; el alerón entra antes en pérdida | Gas a fondo más tiempo |
+| Capó liso | 0 | 0 | −0,035 | −2 kg; enfría × 0,93 | Más punta, más calor |
+| **Bajos** planos | +0,05 | +0,20 | −0,03 | +14 kg; enfría × 0,97; −2 cm | Pegado al suelo; sufre en surcos |
+| Protector de acero | 0 | 0 | 0 | +12 kg; mitad de pérdida al rozar | Barro sin miedo |
 
 Por encima de 16° el alerón entra en **pérdida** (14° con capó con salidas): cada grado extra
 de ángulo resta 0,10 de carga y sigue sumando resistencia.
@@ -127,37 +130,43 @@ Pintura, vinilos y luces son estética y lo dicen: no fingen mejorar nada.
 ```
 V     = 2.0 · m_cigüeñal                 -- litros
 pico  = 3800 + Σ Δpico;  caída = 0.45 + Σ Δcaída
-Q     = 11000 · Π flujo;  corte = 6200 · m_corte;  x = n / pico
+Q     = 11400 · Π flujo;  corte = 6200 · m_corte;  x = n / pico
 forma = 1 − (n < pico ? caída : 0.9) · (x − 1)²       -- mínimo 0.2
 aire  = min(1, Q·(1+boost) / (V·n))
 comp  = 1 + 0.04·(C − 9.5)
-picado = max(0, 0.15·(C−9.5) + 0.6·boost + 0.04·max(0, temp−95) − margenBujía)
+picado = max(0, 0.14·(C−9.5) + 0.6·boost + 0.04·max(0, temp−95) − margenBujía)
 det   = max(0.75, 1 − 0.5·picado)
 Par(n) = 180·(V/2)·comp·m_par·m_bujía·m_filtro·forma·aire·det·(1+0.7·boost)
-CV    = Par·n / 7024                     -- Par = 0 si n > corte
+CV    = Par·n / 7024                     -- Par = 0 si n > corte; cae en el último 2 %
+                                         -- m_bujía: entera hasta 2500 rpm, nada desde 3000
 
 n       = max(n_rueda, 2000·gas)         -- embrague automático
-F_motor = Par·gas·marcha·final·0.85/0.35 -- marchas 3.0, 1.9, 1.3, 1.0
+F_motor = Par·gas·marcha·final·0.85/0.35 -- marchas 3.0, 1.9, 1.3, 1.0; 0.3 s sin empuje al cambiar
 masa    = 1150 + Σ Δkg;  masa_ef = masa + inercia·(marcha·final/0.35)²
 
 -- aerodinámica: aero(ficha, v), la misma función en túnel, carrera e IA
 q       = 0.6·v²
-suelo   = 1 − 0.05·Δaltura_cm            -- de 0.6 a 1.3; multiplica Del y Tras
+suelo   = 1 − 0.05·Δsuspensión_cm        -- de 0.6 a 1.3; multiplica Del y Tras
                                          -- de splitter, bajos y difusor
 D_del   = 2.5·q·Σ Del;  D_tras = 2.5·q·Σ Tras     -- 2.5 exagera a propósito
 F_aire  = q·CdA
 N_del   = N0_del + D_del;  N_tras = N0_tras + D_tras      -- N0 = medio peso por eje
 c_del   = N_del/N0_del;  c_tras = N_tras/N0_tras
-a_lat   = μ·9.81·giro·min(c_del, c_tras)          -- manda el eje más débil
+c       = 0.8·min(c_del, c_tras) + 0.2·max(c_del, c_tras)   -- manda el eje más débil
+a_lat   = μ·9.81·cos θ·giro·(1 − 0.01·Δsuspensión_cm)·c     -- el coche alto se inclina
 balance = c_del / c_tras
 
-F_eje   = 2·min(izq,der) + b·|izq − der|          -- μ·N de cada rueda, ya con carga
-F_útil  = F_motor si cabe en el agarre; si patina, 0.8·agarre
-F_resist = masa·9.81·(sen θ + rodadura·cos θ) + F_aire
+μ       = agarre·(1 − 0.12·bache·rigidez)         -- el muelle duro pierde contacto
+F_eje   = 2·min(izq,der) + b·|izq − der|          -- μ·N de cada lado; más desigual con rigidez
+F_útil  = F_motor si cabe en (1 − 0.1·patina)·agarre, con ayuda
+                                         -- sin ayuda cabe todo; si patina, (1 − 0.2·patina)·agarre
+altura  = 22 + Δsuspensión + Δpiezas     -- cm libres
+roce    = 45 N por cada cm de surco que supere la altura, hasta 1000; mitad con protector
+F_resist = masa·9.81·(sen θ + rodadura·cos θ) + F_aire + roce
 Fx² + Fy² ≤ (μ·N)²                       -- acelerar quita giro
 
-calor  = 0.9·kW·m_calor;  enfría = 0.50·Π refrigeración·(0.5 + v/15)·(temp − 25)
-temp  += (calor − enfría)/50 · dt        -- salida a 80 °C
+calor  = 0.9·kW·m_calor;  enfría = 0.40·Π refrigeración·(0.5 + v/15)·(temp − 25)
+temp  += (calor − enfría)/30 · dt        -- salida a 80 °C
 temp > 115 → par × 0.6 hasta bajar de 105
 ```
 
@@ -166,11 +175,12 @@ temp > 115 → par × 0.6 hasta bajar de 105
 - Lanzamiento añade `esfuerzo = max(par/parLímite, n/rpmLímite)`. Sobre 1 llena un medidor;
   lleno, el par queda en × 0,7 esa carrera. Nada se rompe ni se paga por reparar.
 
-| Terreno | De serie | Tacos | Blandos | Rodadura |
-|---|---|---|---|---|
-| Tierra firme (μ) | 0,95 | 0,86 | 1,00 | 0,03 |
-| Barro | 0,62 | 0,74 | 0,52 | 0,12 |
-| Roca | 1,00 | 0,88 | 1,12 | 0,02 |
+| Terreno | De serie | Tacos | Blandos | Rodadura | Reparto entre lados | Bache | Polvo |
+|---|---|---|---|---|---|---|---|
+| Tierra firme (μ) | 0,95 | 0,93 | 0,97 | 0,03 | 46/54 | 0,3 | 0 |
+| Grava | 0,80 | 0,82 | 0,74 | 0,08 | 44/56 | 0,4 | 0,3 |
+| Barro | 0,62 | 0,67 | 0,57 | 0,12 | 38/62 | 0,6 | 1 |
+| Roca | 1,00 | 0,97 | 1,03 | 0,02 | 47/53 | 0,2 | 0 |
 
 La nieve será otra fila, no código nuevo.
 
@@ -179,51 +189,91 @@ La nieve será otra fila, no código nuevo.
 | Montaje | Par a 2.000 rpm | Par máximo | Potencia | CV/t |
 |---|---|---|---|---|
 | **Serie** | 162 Nm | 180 a 3.800 | 117 CV | 102 |
-| **Trepador**: cigüeñal largo; levas, escape y admisión de par; culata fina; bujías calientes | 206 | 209 a 2.500 | 98 CV | 85 |
-| **Revolucionado**: cigüeñal corto, alta compresión, culata grande, levas de alta, admisión corta, filtro directo, bujías frías, escape libre | 106 | 177 a 5.400 | 160 CV | 140 |
+| **Trepador**: cigüeñal largo; levas, escape y admisión de par; culata fina; bujías calientes | 209 | 211 a 2.500 | 108 CV | 94 |
+| **Revolucionado**: cigüeñal corto, alta compresión, culata grande, levas de alta, admisión corta, filtro directo, bujías frías, escape libre | 114 | 176 a 4.900 | 146 CV | 128 |
 
 | Aerodinámica a 33 m/s (119 km/h) | Eje delantero | Eje trasero | Balance |
 |---|---|---|---|
-| Serie, alerón a 4° | −3 % | −8 % | 1,06: trasera suelta |
-| Solo alerón alto a 16° | −6 % | +16 % | 0,81: el morro se va |
-| Alerón alto a 12°, splitter y bajos planos (con `suelo` = 1) | +20 % | +19 % | 1,00 |
+| Serie, alerón a 4° | −3 % | −8 % | 1,05: trasera suelta |
+| Solo alerón alto a 16° | −5 % | +12 % | 0,85: el morro se va |
+| Alerón alto a 12°, splitter y bajos planos | +12 % | +11 % | 1,01 |
 
-### Fallos medidos y respuesta
+### Comprobación del equilibrio
 
-Simulado con `herramientas/modelo_piezas.py` y `probar_ajustes.py` sobre los valores
-**anteriores**; reparto lateral de 38/62 supuesto. **Los valores nuevos no se han simulado.**
+Todo sale del modelo en Luau (`src/shared`), ejecutado con lune desde `roblox/`:
 
-| Fallo medido | Cambio |
+| Script | Qué comprueba |
 |---|---|
-| Como mucho 20 de 26 variantes movían 0,4 s; 9 ganaban siempre | Contrapartidas más fuertes |
-| Trepador perdía en todas las pistas | Primera más larga, horquillas, pausa al cambiar, rampas con rodeo |
-| El motor no pasaba de 87 °C | Responde antes al calor |
-| Blandos atascados en barro | Más agarre, menos pendiente, carril de grava |
-| Agarre insuficiente en El Escalón | Rampa del 40 % |
+| `lune run pruebas/probar.luau` | Casos de arriba, El Escalón, atajo, temperatura, atascos, grados, datos inválidos y caja negra |
+| `lune run pruebas/equilibrio.luau` | Las 36 variantes sueltas y las 612 parejas |
+| `lune run pruebas/montajes.luau` | Mejor montaje por pista, y coche frente a manos |
+| `lune run pruebas/exportar.luau` | Genera `export/modelo.json` para la versión web. Repetir tras tocar un valor |
 
-**Rangos admisibles** para el ajuste del programador:
+Segundos ganados (−) o perdidos (+) al poner una sola pieza en Serie, en las pistas virtuales
+**lenta / mixta / rápida**, que Serie completa en 117,9, 87,6 y 105,3 s:
 
-| Parámetro | Inicial | Rango | Qué debe conseguir |
+| Hueco | Variante A | Variante B |
+|---|---|---|
+| Cigüeñal | largo: −1,49 / +0,69 / −0,04 | corto: +1,80 / −0,24 / −0,32 |
+| Pistones | alta: +2,65 / +1,34 / −0,53 | baja: −0,08 / +0,20 / +0,46 |
+| Culata | grande: +0,33 / +0,18 / −0,63 | fina: −0,24 / +0,45 / +0,16 |
+| Levas | par: −0,61 / +0,73 / +0,89 | alta: +0,74 / −0,42 / −0,99 |
+| Volante motor | ligero: −0,22 / +1,53 / −0,27 | pesado: −0,08 / −0,64 / +0,45 |
+| Admisión | larga: −0,88 / +0,23 / −0,09 | corta: +0,23 / +0,18 / −0,63 |
+| Filtro | directo: −0,13 / +0,72 / −0,09 | elevado: +0,13 / −0,19 / −0,11 |
+| Bujías | frías: −0,77 / +0,04 / +0,19 | calientes: +0,19 / +0,04 / −0,10 |
+| Escape | libre: +0,32 / −0,08 / −0,62 | par: −0,21 / +0,70 / +0,40 |
+| Radiador | grande: −0,51 / +0,11 / +0,39 | compacto: +3,20 / +1,45 / −0,20 |
+| Neumáticos | tacos: +1,58 / −3,20 / +1,04 | blandos: −0,90 / +3,58 / −1,03 |
+| Grupo final | corto: −2,02 / +0,70 / −0,38 | largo: +2,41 / −0,18 / +0,15 |
+| Suspensión | alta: +2,01 / −1,53 / +1,50 | baja: −0,58 / +3,11 / −0,73 |
+| Diferencial | autoblocante: +2,42 / −1,59 / +1,65 | bloqueado: +4,88 / −2,10 / +3,45 |
+| Alerón | alto: +0,57 / +0,51 / −0,34 | sin alerón: −0,20 / +0,09 / +0,53 |
+| Splitter | largo: +0,58 / +0,95 / −0,49 | defensa corta: +0,48 / −0,66 / +0,51 |
+| Capó | salidas: −0,57 / +0,05 / +0,27 | liso: +1,37 / +0,48 / −0,20 |
+| Bajos | planos: +1,11 / +1,52 / −1,41 | protector: +0,52 / −0,67 / +0,17 |
+
+| Aceptación | Resultado simulado |
+|---|---|
+| Cada variante mejora alguna pista y ninguna las tres | Sí, sobre Serie, y se mantiene con la mitad de paso. La victoria más pequeña es de 0,08 s |
+| Mueve 0,4 s o más (piezas pequeñas, 0,15) | Sí, las 36 |
+| Parejas | 18 de 612 mejoran las tres pistas; la mejor, 0,48 s o más en cada una (levas de alta y admisión larga) |
+| Mejor montaje distinto en cada pista | Sí: 5,7, 6,3 y 6,1 % más rápido que Serie |
+| Alerón ideal | 8°, 4° y 10° con el resto de serie |
+| Nadie atascado | El peor montaje arranca parado en cualquier tramo de la ruta fácil; el más justo, con un 6 % de margen |
+| Temperatura | Serie llega a 106 °C; Revolucionado con radiador compacto supera 115 |
+| Tope frente a serie, categoría C, mismo piloto | 6,5 % de media |
+| Experto frente a medio | 12,1 %: los pilotos simulados están **ajustados** para dar esa cifra |
+| Victorias, con un 3,5 % de variación supuesta entre carreras | Experto con serie a medio con tope, 84 %; tope a igual habilidad, 91 %; experto con tope a medio con serie, 100 % |
+
+**Lo que hay que saber:**
+
+- Culata grande y admisión larga están en los tres mejores montajes, aunque sueltas pierdan en
+  alguna pista. Son las primeras candidatas a otro ajuste.
+- Sobre Trepador o Revolucionado, nueve cambios mejoran las tres pistas: casi todos devuelven a
+  un montaje extremo parte de lo que le falta.
+- Sin turbo, el máximo es de unos 132 CV/t en grado 1 y 146 en grado 3. Con estos valores A y S
+  dependen del turbo: `economia.md` usa los antiguos y hay que recalcularla.
+- Para cumplir hubo que salir de los rangos previstos en la carga de los bajos planos y del capó con
+  salidas, y en el CdA de alerón, defensa, capó con salidas y radiador grande.
+
+**Qué debe conseguir** cada parámetro si se vuelve a ajustar:
+
+| Parámetro | Valor | Rango | Qué debe conseguir |
 |---|---|---|---|
 | Primera marcha | 3,0 | 2,6–3,2 | Trepador gana en la pista lenta |
-| Pausa al cambiar | 0,4 s | 0,3–0,6 | Elegir grupo final importa |
+| Pausa al cambiar | 0,3 s | 0,3–0,6 | Elegir grupo final importa |
 | Caída de culata, admisión y escape abiertos | Tabla | 0,05–0,20 | No ganan siempre |
-| Aire disponible Q | 11.000 | 10.500–11.600 | El flujo sirve solo arriba |
-| Inercia térmica; enfriamiento | 50; 0,50 | 30–80; 0,35–0,65 | Serie llega a 98–106 °C; Revolucionado con radiador compacto supera 115 |
-| Pérdida del filtro directo | 20 % | 12–30 % | Malo en barro, bueno en roca |
-| Giro con diferencial | −10 / −18 % | 6–14 / 12–25 % | Malo en horquillas |
+| Aire disponible Q | 11.400 | 10.500–11.600 | El flujo sirve solo arriba |
+| Inercia térmica; enfriamiento | 30; 0,40 | 30–80; 0,35–0,65 | Serie llega a 98–106 °C; Revolucionado con radiador compacto supera 115 |
+| Pérdida del filtro directo | 12 % | 12–30 % | Malo en barro, bueno en roca |
+| Giro con diferencial | −6 / −12 % | 6–14 / 12–25 % | Malo en horquillas |
 | Agarres | Tabla | ±10 % | Ningún montaje queda atascado |
 | Exageración aerodinámica | 2,5 | 1,5–3 | Se nota en La Cresta, no en El Escalón |
-| Cargas y CdA de piezas | Tabla | ±30 / ±40 % | Ninguna gana en las tres pistas |
 
-**Aceptación**, en pistas lenta, mixta y rápida, sobre Serie, Trepador o Revolucionado y
-eligiendo cada coche su mejor ruta:
-
-- Cada variante mejora alguna pista y ninguna mejora las tres.
-- Mueven 0,4 s o más en alguna; las piezas pequeñas (bujías, filtro, retrovisores, parrilla,
-  deflectores, capó), 0,15 s o más. Si una no llega, se fusiona con otra o se elimina.
-- El alerón ideal cambia al menos 4° entre pistas.
-- El peor montaje posible termina siempre por la ruta fácil, incluso desde parado.
+**Supuestos que solo confirmará conducir:** cambio automático, reparto de peso entre lados, baches,
+roce en surcos, inclinación del coche alto y pilotos. Una diferencia de una décima existe en el
+simulador, pero nadie la notará al volante: ahí la enseñan la caja negra y los medidores.
 
 ## Taller en el móvil
 
@@ -278,12 +328,13 @@ personas nuevas llegan al verde en 60 s; 30 fps.
 **Controles:** pulgar izquierdo, dirección; derecho, gas y freno analógicos. Cambio automático.
 Recolocar cuesta 3 s. La ayuda de tracción aprovecha el 90 % del agarre; sin ella, hasta el 100 %.
 
-**Pista del prototipo:** 1,4 km, unos 100 s.
+**Pista del prototipo:** 1,1–1,4 km según la ruta. Simulado con el coche de serie: 70 s ideales y 82 s con un
+piloto medio, no los 100 s previstos.
 
 | Sector | Trazado | Premia |
 |---|---|---|
 | 1. El Escalón, 350 m | Firme. Horquillas cada 40–60 m. Rampas directas del 40 % o rodeo al 20 % | Par y marchas |
-| 2. El Barrizal, 350 m | Barro al 8 % con carril de grava lento y sin surcos (rodadura 0,08). Atajo al 36 % | Neumáticos, altura y gas fino. El atajo pide tacos o autoblocante |
+| 2. El Barrizal, 350 m | Barro al 9 % (300 m) con carril de grava más largo y sin surcos (rodadura 0,08). Atajo de 150 m con 80 m al 28 % | Neumáticos, altura y gas fino. El atajo pide tacos o autoblocante |
 | 3. La Cresta, 700 m | Roca. Bajada del 4 % para lanzarse, tres curvas de 90–140 m de radio y frenada final. 28–38 m/s | Potencia, refrigeración, aerodinámica y trazada |
 
 A 10 m/s la aerodinámica apenas actúa: en los sectores 1 y 2 solo estorban su peso y su altura.

@@ -1,0 +1,4 @@
+# Solo hay módulos puros. Al añadir código con API de Roblox, cambiar a std = "roblox"
+# (la primera vez necesita red para descargar la librería).
+std = "luau"
+exclude = ["pruebas/*"]

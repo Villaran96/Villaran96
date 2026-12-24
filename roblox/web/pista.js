@@ -7,8 +7,8 @@ export const ANCHO = 5, BORDE = 9, PASO = 2;
 const GIROS = [1, -1, 1, 1, -1, 1, -1, -1, -1];
 
 export function crearPista() {
-  // De las rutas del diseño, esta versión usa la rampa directa y el atajo por el barro.
-  const rec = F.recorridos(F.D.pistas.montana).find(r => r.id === 'rampa+atajo');
+  // De las rutas del diseño, esta versión usa la rampa directa y los surcos: el atajo atasca algunos montajes y aquí no hay otro camino.
+  const rec = F.recorridos(F.D.pistas.montana).find(r => r.id === 'rampa+surcos');
   const largo = rec.tramos.length * 10, ultimo = rec.tramos.at(-1);
   const tramos = [...rec.tramos, ...Array.from({ length: 6 }, () => ({ ...ultimo, radio: 0, pendiente: 0 }))]; // escapatoria tras la meta
   const n = tramos.length * 10 / PASO + 1;

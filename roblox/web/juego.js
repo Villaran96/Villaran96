@@ -16,11 +16,13 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- lo guardado ---------- */
 const CLAVE = 'ebc-1';
 let g = { ficha: null, color: '#f2541b', mejor: null, tiempos: null, intro: false, mudo: false };
+const EQUILIBRIO = 2; // subirlo cuando cambien los datos: los tiempos viejos dejan de ser comparables
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(g)); } catch { /* sin almacenamiento se juega igual */ } };
 function recuperar() {
   try { Object.assign(g, JSON.parse(localStorage.getItem(CLAVE)) ?? {}); } catch { /* nada guardado */ }
   const f = g.ficha, vale = f && f.version === F.D.version && F.D.huecos.every(h => F.pieza(h.id, f.piezas?.[h.id]?.pieza)) && Number.isFinite(f.aleron);
   if (!vale) { g.ficha = F.fichaNueva({ bujias: 'rota' }); g.mejor = g.tiempos = null; g.intro = false; }
+  if (g.equilibrio !== EQUILIBRIO) { g.mejor = g.tiempos = null; g.equilibrio = EQUILIBRIO; }
 }
 
 /* ---------- arranque ---------- */
@@ -35,6 +37,7 @@ const espera = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r
   await cargarModelos(x => { $('cargab').style.width = x * 100 + '%'; });
   await Promise.race([document.fonts?.load('700 84px Saira'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
   recuperar(); S.silenciar(g.mudo); pista = crearPista(); mundo = crearMundo(pista); taller = crearTaller(rend, lienzo); taller.alTocar = h => { avisoTaller = ''; elegir(h); };
+  const [b1, b2] = pista.inicioSector.slice(1).map(x => x / pista.largo * 100); $('via').style.background = `linear-gradient(90deg,#b0743c ${b1}%,#6b4425 ${b1}% ${b2}%,#97897f ${b2}%)`;
   yo = crearCoche({ color: g.color }); yo.poner(g.ficha); mundo.escena.add(yo.g); mundo.escena.environment = taller.escena.environment; mundo.escena.environmentIntensity = .3; taller.coche.pintar(g.color); taller.poner(g.ficha);
   polvo = crearPolvo(); medir(); addEventListener('resize', medir); $('carga').hidden = true; $('barra').hidden = $('son').hidden = false; pintarSon();
   ir('pista'); requestAnimationFrame(bucle);
@@ -50,7 +53,7 @@ function ir(m) {
   modo = m; S.callar(); const enTaller = m === 'taller' || m === 'tunel'; taller.activo = enTaller;
   $('portada').hidden = m !== 'pista'; $('hud').hidden = m !== 'carrera'; $('panel').hidden = $('flot').hidden = !enTaller; $('caja').hidden = m !== 'fin'; $('barra').hidden = m === 'carrera' || m === 'fin';
   for (const b of $('barra').children) b.setAttribute('aria-current', b.dataset.m === m);
-  if (m === 'pista') { k = crearCorredor(pista, g.ficha.piezas.bujias.pieza === 'rota' ? F.con(g.ficha, 'bujias', 'serie') : g.ficha, 540, 12); quitarRivales(); $('marca').textContent = g.mejor ? `Tu mejor subida: ${num(g.mejor, 2)} s` : ''; camPos = null; }
+  if (m === 'pista') { k = crearCorredor(pista, g.ficha.piezas.bujias.pieza === 'rota' ? F.con(g.ficha, 'bujias', 'serie') : g.ficha, pista.inicioSector[2] + 20, 12); quitarRivales(); $('marca').textContent = g.mejor ? `Tu mejor subida: ${num(g.mejor, 2)} s` : ''; camPos = null; }
   if (enTaller) { taller.coche.metaCapo = 0; if (m === 'tunel') { zona = 'aire'; if (!ZONAS.aire.includes(elegido)) elegido = 'aleron'; avisoTaller = ''; taller.est.viento = taller.est.viento || 28; } else if (zona === 'aire') { zona = 'motor'; elegido = 'ciguenal'; } abrirTaller(); }
 }
 for (const b of $('barra').children) b.onclick = () => { S.encender(); S.toque(); if (b.dataset.m === 'pista' || modo !== b.dataset.m) ir(b.dataset.m); };
@@ -239,7 +242,7 @@ function bucle(ahora) {
   requestAnimationFrame(bucle); const real = (ahora - antes) / 1000, dt = Math.min(.05, real || .016); antes = ahora; reloj += dt;
   if (++cuadros > 60 && real < .5) { lentos += real > .03 ? 1 : -.5; lentos = Math.max(0, lentos); if (lentos > 50 && calidad > .8) { calidad = Math.max(.75, calidad * .8); rend.setPixelRatio(calidad); medir(); lentos = 0; if (calidad < 1) rend.shadowMap.type = T.BasicShadowMap; } }
   if (avisoT > 0 && (avisoT -= dt) <= 0) $('aviso').textContent = '';
-  if (modo === 'pista') { const f = k.s > pista.largo - 20; if (f) { k = crearCorredor(pista, k.fichaDe ?? g.ficha, 540, 12); camPos = null; } for (let r = dt; r > 1e-5; r -= 1 / 60) k.paso(autopiloto(pista, k, { margen: .7 }), Math.min(r, 1 / 60)); if (k.parado > 2) k = crearCorredor(pista, F.fichaNueva(), 540, 12); verCarrera(dt); }
+  if (modo === 'pista') { const f = k.s > pista.largo - 20; if (f) { k = crearCorredor(pista, k.fichaDe ?? g.ficha, pista.inicioSector[2] + 20, 12); camPos = null; } for (let r = dt; r > 1e-5; r -= 1 / 60) k.paso(autopiloto(pista, k, { margen: .7 }), Math.min(r, 1 / 60)); if (k.parado > 2) k = crearCorredor(pista, F.fichaNueva(), pista.inicioSector[2] + 20, 12); verCarrera(dt); }
   else if (modo === 'carrera') { pasoCarrera(dt); if (modo === 'carrera') { verCarrera(dt); verHud(); } }
   else if (modo === 'taller' || modo === 'tunel') {
     const e = taller.est, corte = F.rpmCorte(F.aCoche(g.ficha)) - 100, meta = acelera ? corte : encendido ? 850 : 0; e.rpm += (meta - e.rpm) * Math.min(1, dt * (acelera ? .16 / F.aCoche(g.ficha).inercia + .4 : 1.8));
