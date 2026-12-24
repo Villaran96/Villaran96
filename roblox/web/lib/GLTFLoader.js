@@ -2679,7 +2679,7 @@ class GLTFParser {
 
 		} else {
 
-			this.textureLoader = new ImageBitmapLoader( this.options.manager );
+			this.textureLoader = new TextureLoader( this.options.manager ); // cambio nuestro: ImageBitmapLoader lee blob: con fetch y la CSP lo bloquea
 
 		}
 
