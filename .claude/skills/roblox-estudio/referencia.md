@@ -91,3 +91,10 @@ El público incluye niños, y un baneo deja los ingresos a cero.
 - Probabilidades siempre visibles y reales.
 - El juego gratuito debe ser divertido. Pagar da comodidad, estética o velocidad moderada.
 - Nunca prometer ingresos. Toda previsión lleva supuestos y escenarios bajo/medio/alto.
+
+## Herramientas probadas en la nube (2026-12-24)
+
+- `cargo install lune --locked`: ejecuta Luau fuera de Roblox. Sirve para probar los módulos
+  puros de `shared`; no tiene las API de Roblox.
+- `pip install bpy` (Python 3.13, 428 MB): Blender 5.3.1 sin interfaz. Modela, exporta FBX/GLB
+  y renderiza con Cycles en CPU.

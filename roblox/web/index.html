@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Every Bolt Counts</title>
+<meta name="claude:search" content="Prototipo jugable de carreras de montaña en 3D: se desmonta el motor de un todoterreno, se cambian 18 piezas una a una, se prueba la aerodinámica en un túnel de viento con humo y se sube una pista de tierra, barro y roca contra rivales y contra el propio fantasma. Funciona con teclado o con botones táctiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--noche:#232c35;--panel:#1b232bf0;--linea:#43515e;--crema:#e9dcc0;--tenue:#b5bdc2;--naranja:#f2541b;--azul:#4fb0ec;--ama:#f7b818;--bien:#86d18b;--mal:#ff9a7c;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--noche);color:var(--crema);font:16px/1.4 Saira,"Arial Narrow",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,8vw,68px);line-height:.95;font-weight:800;font-stretch:80%}h2{font-size:24px;line-height:1.1;font-weight:700}
+.b{background:var(--naranja);color:#fff;font-weight:700;font-size:18px;padding:12px 22px;border-radius:6px;min-height:48px}.b:active{transform:translateY(1px)}
+.b.s{background:#36434f;color:var(--crema)}
+#barra{position:fixed;z-index:5;top:calc(8px + var(--st));left:calc(8px + var(--sl));display:flex;gap:4px;background:var(--panel);border-radius:8px;padding:4px}
+#barra button{padding:0 14px;min-height:44px;border-radius:5px;font-weight:600}#barra [aria-current=true]{background:var(--crema);color:var(--noche)}
+#son{position:fixed;z-index:5;top:calc(8px + var(--st));right:calc(8px + var(--sr));width:48px;height:48px;background:var(--panel);border-radius:8px;display:grid;place-items:center}
+#portada{position:fixed;z-index:4;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:80px calc(24px + var(--sr)) calc(28px + var(--sb)) calc(24px + var(--sl));background:linear-gradient(0deg,#1b232bee,#1b232b99 38%,transparent 72%)}
+#portada p{max-width:34ch;font-size:18px}#portada small{color:var(--tenue);font-size:14px;max-width:60ch}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* carrera */
+#hud{position:fixed;z-index:3;inset:0;pointer-events:none}
+#tiempo{position:absolute;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);text-align:center;font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0009}
+#tiempo span{display:block;font-size:15px;font-weight:600;margin-top:4px}
+#via{position:absolute;top:calc(70px + var(--st));left:50%;translate:-50% 0;width:min(300px,56vw);height:8px;border-radius:4px;background:linear-gradient(90deg,#b0743c 23%,#6b4425 23% 42.6%,#97897f 42.6%)}
+#via i{position:absolute;top:-4px;width:8px;height:16px;margin-left:-4px;border-radius:3px;background:#9fb0bd}#via i.yo{background:var(--naranja);top:-7px;height:22px;outline:2px solid #fff}
+#reloj{position:absolute;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);width:210px;text-align:center;background:#1b232bb8;border-radius:10px;padding:6px 14px 10px}
+#kmh{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#kmh small{font-size:16px;font-weight:600}
+.med{height:9px;background:#0007;border-radius:3px;overflow:hidden;margin-top:5px}.med i{display:block;height:100%;width:0;background:var(--crema)}
+#calor{font-size:13px;margin-top:4px;display:flex;justify-content:space-between}
+#aviso{position:absolute;top:27%;left:50%;transform:translateX(-50%);font-size:clamp(24px,5vw,40px);font-weight:800;text-align:center;text-shadow:0 2px 12px #000b;width:90%}
+.tec{position:absolute;bottom:calc(18px + var(--sb));display:flex;gap:12px;pointer-events:auto;touch-action:none}
+.tec button{width:78px;height:92px;border-radius:12px;background:#1b232b8c;border:2px solid #e9dcc066;font-weight:700;touch-action:none;display:grid;place-items:center}.tec button.on{background:var(--naranja);border-color:#fff}
+#izq{left:calc(14px + var(--sl))}#der{right:calc(14px + var(--sr))}#der #gas{height:116px;margin-top:-24px}
+#salir{position:absolute;top:calc(8px + var(--st));left:calc(8px + var(--sl));pointer-events:auto;background:var(--panel);border-radius:8px;padding:0 14px;min-height:48px;font-weight:600}
+#recol{position:absolute;top:calc(64px + var(--st));right:calc(8px + var(--sr));pointer-events:auto;background:var(--panel);border-radius:8px;padding:0 14px;min-height:44px;font-weight:600}
+@media(max-width:640px) and (orientation:portrait){#recol{top:calc(92px + var(--st))}#via{width:52vw}.tec button{width:72px;height:88px}#reloj{bottom:calc(152px + var(--sb))}}
+/* taller */
+#panel>*{flex:none}
+#panel{position:fixed;z-index:3;background:var(--panel);overflow:hidden auto;overscroll-behavior:contain;padding:14px calc(16px + var(--sr)) calc(16px + var(--sb)) 16px;right:0;top:0;bottom:0;width:min(410px,46vw);display:flex;flex-direction:column;gap:12px;padding-top:calc(66px + var(--st))}
+.tira{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.tira button{flex:none;min-height:44px;padding:0 13px;border-radius:6px;background:#2f3b46;font-weight:600;position:relative}
+.tira [aria-pressed=true]{background:var(--crema);color:var(--noche)}.tira .cam::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--naranja)}
+#cartas{display:grid;gap:8px}#cartas button{text-align:left;background:#2b3641;border:2px solid transparent;border-radius:8px;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+#cartas [aria-pressed=true]{border-color:var(--naranja);background:#35424e}#cartas b{font-size:17px}#cartas .q{grid-column:1/-1;font-size:15px;color:#d5dbdd;line-height:1.3}
+#cartas .g{font-weight:700;font-variant-numeric:tabular-nums}#cartas .sec{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--tenue)}
+.ma{color:var(--bien)}.me{color:var(--mal)}
+#datos{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:14px}#datos div{display:grid;grid-template-columns:1fr auto;gap:0 6px}#datos b{font-variant-numeric:tabular-nums}
+#datos .med{grid-column:1/-1;height:6px;margin-top:2px}canvas#curva{width:100%;height:96px;display:block}
+.nota{font-size:14px;color:var(--tenue)}label{display:grid;gap:2px;font-weight:600}label output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;accent-color:var(--naranja);margin:0}
+#flot{position:fixed;z-index:3;left:calc(12px + var(--sl));bottom:calc(14px + var(--sb));display:flex;gap:8px;flex-wrap:wrap;max-width:50vw}
+#colores{display:flex;gap:8px}#colores button{width:44px;height:44px;border-radius:50%;border:3px solid #0004}#colores [aria-pressed=true]{border-color:#fff}
+#basc{display:grid;grid-template-columns:1fr 1fr;gap:10px}#basc div{background:#2b3641;border-radius:8px;padding:8px 12px}#basc b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+#nivel{position:relative;height:26px;border-radius:13px;background:linear-gradient(90deg,#5b3a2c 36%,#3c6b45 36% 64%,#5b3a2c 64%)}#nivel i{position:absolute;top:2px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--crema);box-shadow:0 1px 4px #0008}
+@media(orientation:portrait){#panel{top:auto;left:0;width:100%;height:54%;padding-top:14px;padding-left:16px;border-radius:14px 14px 0 0}#flot{bottom:calc(54% + 10px);max-width:96vw}}
+@media(orientation:landscape) and (max-height:460px){.tec button{height:74px}#der #gas{height:92px;margin-top:-18px}#kmh{font-size:32px}#aviso{top:24%}}
+/* resultado */
+#caja{position:fixed;z-index:6;inset:0;display:grid;place-items:center;background:#1b232b80;padding:calc(12px + var(--st)) 12px calc(12px + var(--sb))}
+#caja>div{background:#1b232bf7;border-radius:12px;padding:20px;width:min(540px,100%);max-height:100%;overflow:auto;display:grid;gap:14px}
+#caja .g{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rep{display:flex;height:34px;border-radius:6px;overflow:hidden;font-weight:700;font-size:15px}.rep span{display:grid;place-items:center;overflow:hidden;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:5px 0;text-align:right;border-bottom:1px solid var(--linea);font-size:15px}td:first-child,th:first-child{text-align:left}
+#carga{position:fixed;inset:0;z-index:9;background:var(--noche);display:grid;place-content:center;gap:14px;text-align:center;padding:24px}#carga .med{width:min(320px,70vw);margin:auto}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="carga"><h1>Every Bolt Counts</h1><p id="cargat">Trayendo las piezas al taller</p><div class="med"><i id="cargab"></i></div></div>
+<nav id="barra" hidden><button data-m="pista">Pista</button><button data-m="taller">Taller</button><button data-m="tunel">Túnel</button></nav>
+<button id="son" aria-label="Sonido" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="ondas" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button>
+<section id="portada" hidden><h1>Every Bolt Counts</h1><p id="lema">Monta tu coche pieza a pieza y sube la montaña que nadie sube.</p><div class="fila"><button class="b" id="correr">Subir la montaña</button><button class="b s" id="cresta">Practicar La Cresta</button></div><p id="marca"></p><small>Prototipo web, con las 18 piezas del coche desbloqueadas. Teclado: flechas o WASD, R para recolocar. En el móvil se juega mejor en horizontal.</small></section>
+<div id="hud" hidden><div id="tiempo"><b>0,0</b><span></span></div><div id="via"></div><div id="aviso" aria-live="polite"></div>
+<div id="reloj"><div id="kmh">0</div><div class="med"><i id="rpm"></i></div><div id="calor"><span id="marcha"></span><span id="temp"></span></div></div>
+<button id="salir">Salir</button><button id="recol">Recolocar</button>
+<div class="tec" id="izq"><button data-t="izq" aria-label="Girar a la izquierda"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z" fill="currentColor"/></svg></button><button data-t="der" aria-label="Girar a la derecha"><svg width="34" height="34" viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z" fill="currentColor"/></svg></button></div>
+<div class="tec" id="der"><button data-t="freno">Freno</button><button data-t="gas" id="gas">Gas</button></div></div>
+<aside id="panel" hidden></aside><div id="flot" hidden></div><div id="caja" hidden role="dialog" aria-modal="true"><div></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="juego.js"></script>
+</body></html>

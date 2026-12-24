@@ -1,0 +1,3302 @@
+{
+ "unidades": "metros; Y arriba, el coche mira hacia +Z y su izquierda es +X. Los ejes y studs de Roblox, en la clave 'roblox'",
+ "origen": "suelo, centro entre ejes, con neumaticos y suspension de serie",
+ "medidas": {
+  "largo": 3.99,
+  "batalla": 2.5,
+  "via": 1.56,
+  "radio_rueda": {
+   "serie": 0.35,
+   "a": 0.38,
+   "b": 0.34
+  }
+ },
+ "alturas": {
+  "suspension": {
+   "serie": 0.0,
+   "a": 0.06,
+   "b": -0.04
+  },
+  "neumaticos": {
+   "serie": 0.0,
+   "a": 0.03,
+   "b": -0.01
+  }
+ },
+ "motor_carrera": {
+  "posicion": [
+   0.0,
+   0.56,
+   1.15
+  ],
+  "escala": 0.1,
+  "giro_y": 90.0,
+  "sube_con": [
+   "suspension",
+   "neumaticos"
+  ],
+  "nota": "para motor_carrera o para el motor completo de motor.glb: grupo.scale.setScalar(0.1); grupo.rotation.y = Math.PI / 2. Con el capo cerrado usar motor_carrera; la admision A y el filtro B sobresalen del capo"
+ },
+ "capo": {
+  "eje": [
+   1,
+   0,
+   0
+  ],
+  "cerrado": 0,
+  "abierto": -60
+ },
+ "aleron": {
+  "eje": [
+   1,
+   0,
+   0
+  ],
+  "signo": 1,
+  "angulo": {
+   "serie": {
+    "min": 0,
+    "max": 12,
+    "salida": 4
+   },
+   "a": {
+    "min": 0,
+    "max": 20,
+    "salida": 4
+   }
+  }
+ },
+ "pintura": {
+  "material": "pintura",
+  "color": "#2FA590"
+ },
+ "sin_malla": {
+  "coche_bajos_serie": "no existe: de serie se ve el chasis",
+  "coche_aleron_b_hoja": "no existe: B es sin aleron; coche_aleron_b son las tapas de los anclajes"
+ },
+ "nota_serie": "coche_splitter_serie es el paragolpes normal: A y B lo sustituyen",
+ "piezas": {
+  "coche_carroceria": {
+   "hueco": null,
+   "variante": null,
+   "pieza": null,
+   "triangulos": 3112,
+   "dimensiones": [
+    2.06,
+    1.5839,
+    3.932
+   ],
+   "centro_malla": [
+    0.0,
+    1.068,
+    -0.03
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0,
+     0,
+     0
+    ],
+    "distancia": 0.0
+   }
+  },
+  "coche_carroceria_pintura": {
+   "hueco": null,
+   "variante": null,
+   "pieza": null,
+   "triangulos": 480,
+   "dimensiones": [
+    1.72,
+    1.25,
+    3.81
+   ],
+   "centro_malla": [
+    0.0,
+    1.065,
+    -0.005
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0,
+     0,
+     0
+    ],
+    "distancia": 0.0
+   }
+  },
+  "coche_carroceria_cristal": {
+   "hueco": null,
+   "variante": null,
+   "pieza": null,
+   "triangulos": 12,
+   "dimensiones": [
+    1.5546,
+    0.6344,
+    1.3335
+   ],
+   "centro_malla": [
+    -0.0,
+    1.3344,
+    -0.1029
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0,
+     0,
+     0
+    ],
+    "distancia": 0.0
+   }
+  },
+  "coche_carroceria_faros": {
+   "hueco": null,
+   "variante": null,
+   "pieza": null,
+   "triangulos": 156,
+   "dimensiones": [
+    1.284,
+    1.1728,
+    1.59
+   ],
+   "centro_malla": [
+    -0.0,
+    1.2554,
+    1.139
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0,
+     0,
+     0
+    ],
+    "distancia": 0.0
+   }
+  },
+  "coche_carroceria_pilotos": {
+   "hueco": null,
+   "variante": null,
+   "pieza": null,
+   "triangulos": 68,
+   "dimensiones": [
+    1.41,
+    0.1472,
+    0.024
+   ],
+   "centro_malla": [
+    0.0,
+    0.8,
+    -1.906
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0,
+     0,
+     0
+    ],
+    "distancia": 0.0
+   }
+  },
+  "coche_capo_serie": {
+   "hueco": "capo",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 640,
+   "dimensiones": [
+    1.2,
+    0.2118,
+    1.2656
+   ],
+   "centro_malla": [
+    -0.0,
+    -0.0311,
+    0.6172
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.99,
+      0.61
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "distancia": 0.7
+   }
+  },
+  "coche_capo_a": {
+   "hueco": "capo",
+   "variante": "a",
+   "pieza": "salidas",
+   "triangulos": 952,
+   "dimensiones": [
+    1.2,
+    0.2737,
+    1.2656
+   ],
+   "centro_malla": [
+    -0.0,
+    -0.0002,
+    0.6172
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.99,
+      0.61
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "distancia": 0.7
+   }
+  },
+  "coche_capo_b": {
+   "hueco": "capo",
+   "variante": "b",
+   "pieza": "liso",
+   "triangulos": 428,
+   "dimensiones": [
+    1.2,
+    0.2646,
+    1.3056
+   ],
+   "centro_malla": [
+    -0.0,
+    -0.0328,
+    0.6372
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.99,
+      0.61
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "carroceria",
+    "eje": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "distancia": 0.7
+   }
+  },
+  "coche_splitter_serie": {
+   "hueco": "splitter",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 272,
+   "dimensiones": [
+    1.72,
+    0.19,
+    0.275
+   ],
+   "centro_malla": [
+    0.0,
+    0.015,
+    0.0575
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.5,
+      1.84
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "distancia": 0.7
+   }
+  },
+  "coche_splitter_a": {
+   "hueco": "splitter",
+   "variante": "a",
+   "pieza": "largo",
+   "triangulos": 468,
+   "dimensiones": [
+    1.824,
+    0.29,
+    0.56
+   ],
+   "centro_malla": [
+    -0.0,
+    -0.065,
+    0.16
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.5,
+      1.84
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "distancia": 0.7
+   }
+  },
+  "coche_splitter_b": {
+   "hueco": "splitter",
+   "variante": "b",
+   "pieza": "corta",
+   "triangulos": 412,
+   "dimensiones": [
+    1.0,
+    0.4991,
+    0.2692
+   ],
+   "centro_malla": [
+    0.0,
+    0.1596,
+    0.1346
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.5,
+      1.84
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "distancia": 0.7
+   }
+  },
+  "coche_aleron_serie": {
+   "hueco": "aleron",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 328,
+   "dimensiones": [
+    0.98,
+    0.142,
+    0.16
+   ],
+   "centro_malla": [
+    0.0,
+    0.041,
+    0.01
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      1.01,
+      -1.84
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.6247,
+     -0.7809
+    ],
+    "distancia": 0.64
+   }
+  },
+  "coche_aleron_a": {
+   "hueco": "aleron",
+   "variante": "a",
+   "pieza": "alto",
+   "triangulos": 420,
+   "dimensiones": [
+    0.98,
+    0.802,
+    0.19
+   ],
+   "centro_malla": [
+    0.0,
+    0.371,
+    0.025
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      1.01,
+      -1.84
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.6247,
+     -0.7809
+    ],
+    "distancia": 0.64
+   }
+  },
+  "coche_aleron_b": {
+   "hueco": "aleron",
+   "variante": "b",
+   "pieza": "sin",
+   "triangulos": 132,
+   "dimensiones": [
+    1.02,
+    0.045,
+    0.1212
+   ],
+   "centro_malla": [
+    0.0,
+    0.0025,
+    -0.0
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      1.01,
+      -1.84
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.6247,
+     -0.7809
+    ],
+    "distancia": 0.64
+   }
+  },
+  "coche_aleron_serie_hoja": {
+   "hueco": "aleron",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 148,
+   "dimensiones": [
+    1.524,
+    0.07,
+    0.26
+   ],
+   "centro_malla": [
+    0.0,
+    0.011,
+    -0.02
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      1.1,
+      -1.86
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.8321,
+     -0.5547
+    ],
+    "distancia": 0.901
+   }
+  },
+  "coche_aleron_a_hoja": {
+   "hueco": "aleron",
+   "variante": "a",
+   "pieza": "alto",
+   "triangulos": 200,
+   "dimensiones": [
+    1.744,
+    0.24,
+    0.5
+   ],
+   "centro_malla": [
+    0.0,
+    0.03,
+    -0.06
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      1.76,
+      -1.86
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     0.8321,
+     -0.5547
+    ],
+    "distancia": 0.901
+   }
+  },
+  "coche_bajos_a": {
+   "hueco": "bajos",
+   "variante": "a",
+   "pieza": "planos",
+   "triangulos": 504,
+   "dimensiones": [
+    1.26,
+    0.183,
+    3.82
+   ],
+   "centro_malla": [
+    0.0,
+    0.0685,
+    -0.07
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.22,
+      0.0
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "distancia": 0.45
+   }
+  },
+  "coche_bajos_b": {
+   "hueco": "bajos",
+   "variante": "b",
+   "pieza": "protector",
+   "triangulos": 576,
+   "dimensiones": [
+    1.9459,
+    0.28,
+    2.7421
+   ],
+   "centro_malla": [
+    0.0,
+    0.14,
+    0.599
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.22,
+      0.0
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "aire",
+    "eje": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "distancia": 0.45
+   }
+  },
+  "coche_neumaticos_serie": {
+   "hueco": "neumaticos",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 1056,
+   "dimensiones": [
+    0.274,
+    0.701,
+    0.701
+   ],
+   "centro_malla": [
+    0.011,
+    -0.0,
+    0.0
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "di",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "dd",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "ti",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "td",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "distancia": 0.75
+   }
+  },
+  "coche_neumaticos_a": {
+   "hueco": "neumaticos",
+   "variante": "a",
+   "pieza": "tacos",
+   "triangulos": 1092,
+   "dimensiones": [
+    0.3019,
+    0.7622,
+    0.7572
+   ],
+   "centro_malla": [
+    0.0021,
+    0.0,
+    0.0
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "di",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "dd",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "ti",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "td",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "distancia": 0.75
+   }
+  },
+  "coche_neumaticos_b": {
+   "hueco": "neumaticos",
+   "variante": "b",
+   "pieza": "blandos",
+   "triangulos": 1280,
+   "dimensiones": [
+    0.304,
+    0.6742,
+    0.6742
+   ],
+   "centro_malla": [
+    0.011,
+    0.0,
+    0.0
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "di",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "dd",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "ti",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "td",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "distancia": 0.75
+   }
+  },
+  "coche_suspension_serie": {
+   "hueco": "suspension",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 678,
+   "dimensiones": [
+    0.655,
+    0.6389,
+    0.317
+   ],
+   "centro_malla": [
+    -0.3225,
+    0.1844,
+    -0.0002
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "di",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "dd",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "ti",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "td",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "distancia": 0.3
+   }
+  },
+  "coche_suspension_a": {
+   "hueco": "suspension",
+   "variante": "a",
+   "pieza": "alta",
+   "triangulos": 818,
+   "dimensiones": [
+    0.655,
+    0.6982,
+    0.3266
+   ],
+   "centro_malla": [
+    -0.3225,
+    0.2141,
+    0.0003
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "di",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "dd",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "ti",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "td",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "distancia": 0.3
+   }
+  },
+  "coche_suspension_b": {
+   "hueco": "suspension",
+   "variante": "b",
+   "pieza": "baja",
+   "triangulos": 610,
+   "dimensiones": [
+    0.655,
+    0.5994,
+    0.3
+   ],
+   "centro_malla": [
+    -0.3225,
+    0.1647,
+    -0.0
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "di",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "dd",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0,
+     "rueda": "ti",
+     "despiece_eje": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "posicion": [
+      -0.78,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 180.0,
+     "rueda": "td",
+     "despiece_eje": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "distancia": 0.3
+   }
+  },
+  "coche_diferencial_serie": {
+   "hueco": "diferencial",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 444,
+   "dimensiones": [
+    0.29,
+    0.1661,
+    0.168
+   ],
+   "centro_malla": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "distancia": 0.9
+   }
+  },
+  "coche_diferencial_a": {
+   "hueco": "diferencial",
+   "variante": "a",
+   "pieza": "autoblocante",
+   "triangulos": 500,
+   "dimensiones": [
+    0.29,
+    0.176,
+    0.1716
+   ],
+   "centro_malla": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "distancia": 0.9
+   }
+  },
+  "coche_diferencial_b": {
+   "hueco": "diferencial",
+   "variante": "b",
+   "pieza": "bloqueado",
+   "triangulos": 272,
+   "dimensiones": [
+    0.29,
+    0.176,
+    0.1991
+   ],
+   "centro_malla": [
+    0.0,
+    0.0,
+    0.0205
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "distancia": 0.9
+   }
+  },
+  "coche_final_serie": {
+   "hueco": "final",
+   "variante": "serie",
+   "pieza": "serie",
+   "triangulos": 640,
+   "dimensiones": [
+    0.1,
+    0.1916,
+    0.2512
+   ],
+   "centro_malla": [
+    -0.11,
+    0.0,
+    0.0298
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     -0.4472,
+     0.0,
+     -0.8944
+    ],
+    "distancia": 1.006
+   }
+  },
+  "coche_final_a": {
+   "hueco": "final",
+   "variante": "a",
+   "pieza": "corto",
+   "triangulos": 712,
+   "dimensiones": [
+    0.1,
+    0.2237,
+    0.2631
+   ],
+   "centro_malla": [
+    -0.11,
+    0.0,
+    0.0196
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     -0.4472,
+     0.0,
+     -0.8944
+    ],
+    "distancia": 1.006
+   }
+  },
+  "coche_final_b": {
+   "hueco": "final",
+   "variante": "b",
+   "pieza": "largo",
+   "triangulos": 604,
+   "dimensiones": [
+    0.1,
+    0.1675,
+    0.2532
+   ],
+   "centro_malla": [
+    -0.11,
+    0.0,
+    0.0428
+   ],
+   "montaje": [
+    {
+     "posicion": [
+      0.0,
+      0.35,
+      -1.25
+     ],
+     "giro_x": 0.0,
+     "giro_y": 0.0
+    }
+   ],
+   "sube_con": [
+    "neumaticos"
+   ],
+   "despiece": {
+    "grupo": "ruedas",
+    "eje": [
+     -0.4472,
+     0.0,
+     -0.8944
+    ],
+    "distancia": 1.006
+   }
+  }
+ },
+ "web": {
+  "archivo": "web/coche.glb",
+  "ejes": "Metros, Y arriba, el coche mira hacia +Z y su izquierda es +X. Origen en el suelo, centro entre ejes, todo de serie.",
+  "colocar": "Un nodo por pieza, geometria relativa a su punto de montaje y ya colocado en montaje[0]. Ocultar las variantes no elegidas. nodo.position.set(...posicion); nodo.rotation.set(0, rad(giro_y), 0). centro_malla solo informa: no sumarlo.",
+  "repetidas": "neumaticos y suspension: una malla, la delantera izquierda. Clonar en las 4 entradas de montaje; las de la derecha llevan giro_y 180.",
+  "alturas": "Sumar a posicion.y las alturas de los huecos nombrados en sube_con, segun la variante montada (tabla 'alturas').",
+  "ruedas": "grupo.position = posicion; grupo.rotation.y = direccion (positivo gira a la izquierda; solo delanteras). Dentro, nodo.rotation.x = distancia / radio (positivo avanza). Dentro, la malla con rotation.y = rad(giro_y).",
+  "capo": "nodo.rotation.x = -rad(apertura): 0 cerrado, 60 abierto. El origen es la bisagra.",
+  "aleron": "coche_aleron_X_hoja.rotation.x = +rad(angulo): sube el borde trasero y crece la carga. Modelada a 0 grados.",
+  "grupos": "coche_capo_X lleva dos materiales: GLTFLoader lo entrega como Group con ese nombre. Buscar con getObjectByName.",
+  "materiales": "'pintura': material.color.set('#rrggbb') cambia todo el coche. 'cristal': lunas opacas y brillantes. 'coche': el resto, color por vertice y textura metal/rugosidad de 64 px incrustada. coche_carroceria_faros y _pilotos son mallas aparte: clonar su material para encenderlas con emissive.",
+  "extensiones": "KHR_mesh_quantization (normales de 8 bits); GLTFLoader la lee sin decodificador. Sin Draco.",
+  "luz": "Con metal hace falta entorno: scene.environment con RoomEnvironment basta."
+ },
+ "roblox": {
+  "archivo": "coche.fbx",
+  "unidades": "studs (1 stud = 10 cm), como motor.json; ejes: -X delante, X atras, Y arriba, +Z izquierda del coche (admision)",
+  "uso": "part.Size = dimensiones; part.CFrame = base * CFrame.new(posicion + Vector3.new(0, altura, 0)) * CFrame.Angles(0, math.rad(giro_y), 0) * CFrame.new(centro_malla)",
+  "escala": "La misma que el motor: se escalan juntos. En carrera, Model:ScaleTo(0.36) deja el coche en unos 14 studs",
+  "alturas": {
+   "suspension": {
+    "serie": 0.0,
+    "a": 0.6,
+    "b": -0.4
+   },
+   "neumaticos": {
+    "serie": 0.0,
+    "a": 0.3,
+    "b": -0.1
+   }
+  },
+  "motor": {
+   "posicion": [
+    -11.5,
+    5.6,
+    0.0
+   ],
+   "giro_y": 0.0,
+   "escala": 1,
+   "sube_con": [
+    "suspension",
+    "neumaticos"
+   ]
+  },
+  "capo": {
+   "eje": [
+    0,
+    0,
+    1
+   ],
+   "cerrado": 0,
+   "abierto": -60
+  },
+  "aleron": {
+   "eje": [
+    0,
+    0,
+    1
+   ],
+   "signo": 1,
+   "angulo": {
+    "serie": {
+     "min": 0,
+     "max": 12,
+     "salida": 4
+    },
+    "a": {
+     "min": 0,
+     "max": 20,
+     "salida": 4
+    }
+   }
+  },
+  "pintura": "mallas *_pintura y *_cristal con vertices blancos: el color lo pone MeshPart.Color. Mismo origen que la malla sin sufijo",
+  "color": {
+   "pintura": "#2FA590",
+   "cristal": "#182834"
+  },
+  "piezas": {
+   "coche_carroceria": {
+    "hueco": null,
+    "variante": null,
+    "pieza": null,
+    "triangulos": 3112,
+    "dimensiones": [
+     39.32,
+     15.8391,
+     20.6
+    ],
+    "centro_malla": [
+     0.3,
+     10.6804,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0,
+      0,
+      0
+     ],
+     "distancia": 0.0
+    },
+    "pintura": false
+   },
+   "coche_carroceria_pintura": {
+    "hueco": null,
+    "variante": null,
+    "pieza": null,
+    "triangulos": 480,
+    "dimensiones": [
+     38.1,
+     12.5,
+     17.2
+    ],
+    "centro_malla": [
+     0.05,
+     10.65,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0,
+      0,
+      0
+     ],
+     "distancia": 0.0
+    },
+    "pintura": true
+   },
+   "coche_carroceria_cristal": {
+    "hueco": null,
+    "variante": null,
+    "pieza": null,
+    "triangulos": 12,
+    "dimensiones": [
+     13.3352,
+     6.3438,
+     15.5459
+    ],
+    "centro_malla": [
+     1.0289,
+     13.3438,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0,
+      0,
+      0
+     ],
+     "distancia": 0.0
+    },
+    "pintura": false
+   },
+   "coche_carroceria_faros": {
+    "hueco": null,
+    "variante": null,
+    "pieza": null,
+    "triangulos": 156,
+    "dimensiones": [
+     15.9,
+     11.7276,
+     12.84
+    ],
+    "centro_malla": [
+     -11.39,
+     12.5539,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0,
+      0,
+      0
+     ],
+     "distancia": 0.0
+    },
+    "pintura": false
+   },
+   "coche_carroceria_pilotos": {
+    "hueco": null,
+    "variante": null,
+    "pieza": null,
+    "triangulos": 68,
+    "dimensiones": [
+     0.24,
+     1.4722,
+     14.1
+    ],
+    "centro_malla": [
+     19.06,
+     8.0,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0,
+      0,
+      0
+     ],
+     "distancia": 0.0
+    },
+    "pintura": false
+   },
+   "coche_capo_serie": {
+    "hueco": "capo",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 544,
+    "dimensiones": [
+     12.6559,
+     2.1176,
+     12.0
+    ],
+    "centro_malla": [
+     -6.1721,
+     -0.3112,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -6.1,
+       9.9,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": false
+   },
+   "coche_capo_serie_pintura": {
+    "hueco": "capo",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 96,
+    "dimensiones": [
+     12.4,
+     2.0122,
+     12.0
+    ],
+    "centro_malla": [
+     -6.3,
+     -0.3639,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -6.1,
+       9.9,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": true
+   },
+   "coche_capo_a": {
+    "hueco": "capo",
+    "variante": "a",
+    "pieza": "salidas",
+    "triangulos": 822,
+    "dimensiones": [
+     12.6559,
+     2.7368,
+     12.0
+    ],
+    "centro_malla": [
+     -6.1721,
+     -0.0016,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -6.1,
+       9.9,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": false
+   },
+   "coche_capo_a_pintura": {
+    "hueco": "capo",
+    "variante": "a",
+    "pieza": "salidas",
+    "triangulos": 130,
+    "dimensiones": [
+     12.4,
+     2.67,
+     12.0
+    ],
+    "centro_malla": [
+     -6.3,
+     -0.035,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -6.1,
+       9.9,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": true
+   },
+   "coche_capo_b": {
+    "hueco": "capo",
+    "variante": "b",
+    "pieza": "liso",
+    "triangulos": 324,
+    "dimensiones": [
+     13.0559,
+     2.4828,
+     12.0
+    ],
+    "centro_malla": [
+     -6.3721,
+     -0.4098,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -6.1,
+       9.9,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": false
+   },
+   "coche_capo_b_pintura": {
+    "hueco": "capo",
+    "variante": "b",
+    "pieza": "liso",
+    "triangulos": 104,
+    "dimensiones": [
+     12.8,
+     2.6456,
+     12.0
+    ],
+    "centro_malla": [
+     -6.5,
+     -0.3284,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -6.1,
+       9.9,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "carroceria",
+     "eje": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": true
+   },
+   "coche_splitter_serie": {
+    "hueco": "splitter",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 272,
+    "dimensiones": [
+     2.75,
+     1.9,
+     17.2
+    ],
+    "centro_malla": [
+     -0.575,
+     0.15,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -18.4,
+       5.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": false
+   },
+   "coche_splitter_a": {
+    "hueco": "splitter",
+    "variante": "a",
+    "pieza": "largo",
+    "triangulos": 468,
+    "dimensiones": [
+     5.6,
+     2.9,
+     18.24
+    ],
+    "centro_malla": [
+     -1.6,
+     -0.65,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -18.4,
+       5.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": false
+   },
+   "coche_splitter_b": {
+    "hueco": "splitter",
+    "variante": "b",
+    "pieza": "corta",
+    "triangulos": 412,
+    "dimensiones": [
+     2.6917,
+     4.9915,
+     10.0
+    ],
+    "centro_malla": [
+     -1.3458,
+     1.5957,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -18.4,
+       5.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "distancia": 7.0
+    },
+    "pintura": false
+   },
+   "coche_aleron_serie": {
+    "hueco": "aleron",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 328,
+    "dimensiones": [
+     1.6,
+     1.42,
+     9.8
+    ],
+    "centro_malla": [
+     -0.1,
+     0.41,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       18.4,
+       10.1,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      0.7809,
+      0.6247,
+      0.0
+     ],
+     "distancia": 6.403
+    },
+    "pintura": false
+   },
+   "coche_aleron_a": {
+    "hueco": "aleron",
+    "variante": "a",
+    "pieza": "alto",
+    "triangulos": 420,
+    "dimensiones": [
+     1.9,
+     8.02,
+     9.8
+    ],
+    "centro_malla": [
+     -0.25,
+     3.71,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       18.4,
+       10.1,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      0.7809,
+      0.6247,
+      0.0
+     ],
+     "distancia": 6.403
+    },
+    "pintura": false
+   },
+   "coche_aleron_b": {
+    "hueco": "aleron",
+    "variante": "b",
+    "pieza": "sin",
+    "triangulos": 132,
+    "dimensiones": [
+     1.2124,
+     0.45,
+     10.2
+    ],
+    "centro_malla": [
+     0.0,
+     0.025,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       18.4,
+       10.1,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      0.7809,
+      0.6247,
+      0.0
+     ],
+     "distancia": 6.403
+    },
+    "pintura": false
+   },
+   "coche_aleron_serie_hoja": {
+    "hueco": "aleron",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 148,
+    "dimensiones": [
+     2.6,
+     0.7,
+     15.24
+    ],
+    "centro_malla": [
+     0.2,
+     0.11,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       18.6,
+       11.0,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      0.5547,
+      0.8321,
+      0.0
+     ],
+     "distancia": 9.014
+    },
+    "pintura": false
+   },
+   "coche_aleron_a_hoja": {
+    "hueco": "aleron",
+    "variante": "a",
+    "pieza": "alto",
+    "triangulos": 200,
+    "dimensiones": [
+     5.0,
+     2.4,
+     17.44
+    ],
+    "centro_malla": [
+     0.6,
+     0.3,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       18.6,
+       17.6,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      0.5547,
+      0.8321,
+      0.0
+     ],
+     "distancia": 9.014
+    },
+    "pintura": false
+   },
+   "coche_bajos_a": {
+    "hueco": "bajos",
+    "variante": "a",
+    "pieza": "planos",
+    "triangulos": 504,
+    "dimensiones": [
+     38.2,
+     1.83,
+     12.6
+    ],
+    "centro_malla": [
+     0.7,
+     0.685,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       0.0,
+       2.2,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "distancia": 4.5
+    },
+    "pintura": false
+   },
+   "coche_bajos_b": {
+    "hueco": "bajos",
+    "variante": "b",
+    "pieza": "protector",
+    "triangulos": 576,
+    "dimensiones": [
+     27.4207,
+     2.8,
+     19.459
+    ],
+    "centro_malla": [
+     -5.9897,
+     1.4,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       0.0,
+       2.2,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "suspension",
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "aire",
+     "eje": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "distancia": 4.5
+    },
+    "pintura": false
+   },
+   "coche_neumaticos_serie": {
+    "hueco": "neumaticos",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 1056,
+    "dimensiones": [
+     7.0099,
+     7.0099,
+     2.74
+    ],
+    "centro_malla": [
+     0.0,
+     0.0,
+     0.11
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "di",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "dd",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "ti",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "td",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distancia": 7.5
+    },
+    "pintura": false
+   },
+   "coche_neumaticos_a": {
+    "hueco": "neumaticos",
+    "variante": "a",
+    "pieza": "tacos",
+    "triangulos": 1092,
+    "dimensiones": [
+     7.5724,
+     7.6218,
+     3.0188
+    ],
+    "centro_malla": [
+     0.0,
+     0.0,
+     0.0206
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "di",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "dd",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "ti",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "td",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distancia": 7.5
+    },
+    "pintura": false
+   },
+   "coche_neumaticos_b": {
+    "hueco": "neumaticos",
+    "variante": "b",
+    "pieza": "blandos",
+    "triangulos": 1280,
+    "dimensiones": [
+     6.7418,
+     6.7418,
+     3.04
+    ],
+    "centro_malla": [
+     0.0,
+     0.0,
+     0.11
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "di",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "dd",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "ti",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "td",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distancia": 7.5
+    },
+    "pintura": false
+   },
+   "coche_suspension_serie": {
+    "hueco": "suspension",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 678,
+    "dimensiones": [
+     3.1696,
+     6.3889,
+     6.55
+    ],
+    "centro_malla": [
+     0.0017,
+     1.8445,
+     -3.225
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "di",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "dd",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "ti",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "td",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distancia": 3.0
+    },
+    "pintura": false
+   },
+   "coche_suspension_a": {
+    "hueco": "suspension",
+    "variante": "a",
+    "pieza": "alta",
+    "triangulos": 818,
+    "dimensiones": [
+     3.2662,
+     6.982,
+     6.55
+    ],
+    "centro_malla": [
+     -0.003,
+     2.141,
+     -3.225
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "di",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "dd",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "ti",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "td",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distancia": 3.0
+    },
+    "pintura": false
+   },
+   "coche_suspension_b": {
+    "hueco": "suspension",
+    "variante": "b",
+    "pieza": "baja",
+    "triangulos": 610,
+    "dimensiones": [
+     3.0,
+     5.9943,
+     6.55
+    ],
+    "centro_malla": [
+     0.0,
+     1.6471,
+     -3.225
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "di",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       -12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "dd",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0,
+      "rueda": "ti",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       -7.8
+      ],
+      "giro_x": 0.0,
+      "giro_y": 180.0,
+      "rueda": "td",
+      "despiece_eje": [
+       0.0,
+       0.0,
+       -1.0
+      ]
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distancia": 3.0
+    },
+    "pintura": false
+   },
+   "coche_diferencial_serie": {
+    "hueco": "diferencial",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 444,
+    "dimensiones": [
+     1.68,
+     1.6614,
+     2.9
+    ],
+    "centro_malla": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distancia": 9.0
+    },
+    "pintura": false
+   },
+   "coche_diferencial_a": {
+    "hueco": "diferencial",
+    "variante": "a",
+    "pieza": "autoblocante",
+    "triangulos": 500,
+    "dimensiones": [
+     1.7159,
+     1.76,
+     2.9
+    ],
+    "centro_malla": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distancia": 9.0
+    },
+    "pintura": false
+   },
+   "coche_diferencial_b": {
+    "hueco": "diferencial",
+    "variante": "b",
+    "pieza": "bloqueado",
+    "triangulos": 272,
+    "dimensiones": [
+     1.9909,
+     1.76,
+     2.9
+    ],
+    "centro_malla": [
+     -0.2045,
+     0.0,
+     0.0
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "distancia": 9.0
+    },
+    "pintura": false
+   },
+   "coche_final_serie": {
+    "hueco": "final",
+    "variante": "serie",
+    "pieza": "serie",
+    "triangulos": 640,
+    "dimensiones": [
+     2.512,
+     1.9162,
+     1.0
+    ],
+    "centro_malla": [
+     -0.2976,
+     0.0,
+     -1.1
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.8944,
+      0.0,
+      -0.4472
+     ],
+     "distancia": 10.062
+    },
+    "pintura": false
+   },
+   "coche_final_a": {
+    "hueco": "final",
+    "variante": "a",
+    "pieza": "corto",
+    "triangulos": 712,
+    "dimensiones": [
+     2.6307,
+     2.2374,
+     1.0
+    ],
+    "centro_malla": [
+     -0.1965,
+     0.0,
+     -1.1
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.8944,
+      0.0,
+      -0.4472
+     ],
+     "distancia": 10.062
+    },
+    "pintura": false
+   },
+   "coche_final_b": {
+    "hueco": "final",
+    "variante": "b",
+    "pieza": "largo",
+    "triangulos": 604,
+    "dimensiones": [
+     2.5322,
+     1.6752,
+     1.0
+    ],
+    "centro_malla": [
+     -0.4285,
+     0.0,
+     -1.1
+    ],
+    "montaje": [
+     {
+      "posicion": [
+       12.5,
+       3.5,
+       0.0
+      ],
+      "giro_x": 0.0,
+      "giro_y": 0.0
+     }
+    ],
+    "sube_con": [
+     "neumaticos"
+    ],
+    "despiece": {
+     "grupo": "ruedas",
+     "eje": [
+      0.8944,
+      0.0,
+      -0.4472
+     ],
+     "distancia": 10.062
+    },
+    "pintura": false
+   }
+  }
+ }
+}
